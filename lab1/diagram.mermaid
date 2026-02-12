@@ -1,0 +1,47 @@
+---
+title: "Блок-схема: метод Гаусса-Зейделя (Вариант 10)"
+---
+flowchart TD
+    START(["Начало"])
+    START --> INPUT[/"Ввод: n, a(i,j), b(i), ε, M"/]
+    INPUT --> DOM[["makeDiagonallyDominant(A, b) (перестановка строк)"]]
+    DOM --> CHECK_DOM{"dom = null?"}
+
+    CHECK_DOM -- "Да" --> ERR_DOM[/"Вывод: Невозможно получить <br/> диагональное преобладание <br/> перестановкой строк"/]
+    ERR_DOM --> END_FAIL(["Конец"])
+
+    CHECK_DOM -- "Нет" --> APPLY["A ← dom.A, b ← dom.b, rowPerm ← dom.rowPerm"]
+
+    APPLY --> CHECK_PERM{"rowPerm = identity?"}
+    CHECK_PERM -- "Да" --> OUT_DOM_OK1[/"Вывод: Матрица уже имеет <br/> диагональное преобладание"/]
+    CHECK_PERM -- "Нет" --> OUT_DOM_OK2[/"Вывод: Диагональное преобладание <br/> достигнуто перестановками <br/> Вывод: Перестановка строк"/]
+
+    OUT_DOM_OK1 --> NORM["cNorm ← normC(A)"]
+    OUT_DOM_OK2 --> NORM
+
+    NORM --> OUT_NORM[/"Вывод: ||C||"/]
+    OUT_NORM --> CHECK_NORM{"||C|| >= 1?"}
+    CHECK_NORM -- "Да" --> WARN_NORM[/"Вывод: Предупреждение: ||C|| >= 1 <br/> условие сходимости (||C|| < 1) <br/> не выполняется"/]
+    CHECK_NORM -- "Нет" --> INIT["x(i) ← b(i) / a(i,i), i = 1..n <br/> k ← 0"]
+    WARN_NORM --> INIT
+
+    INIT --> INC_K["k ← k + 1 <br/> prev(i) ← x(i), i = 1..n"]
+
+    INC_K --> LOOP_I{{"i = 1, n"}}
+
+    LOOP_I --> SUM["s ← Σ a(i,j)·x(j), j=1..i−1 <br/> s ← s + Σ a(i,j)·prev(j), j=i+1..n"]
+    SUM --> UPD["x(i) ← ( b(i) − s ) / a(i,i)"]
+    UPD --> LOOP_I
+
+    LOOP_I --> DIFF["diff(i) ← |x(i) − prev(i)|, i = 1..n <br/> δ ← max( diff(i) )"]
+
+    DIFF --> CHECK_EPS{"δ < ε?"}
+
+    CHECK_EPS -- "Да" --> OUT_RES[/"Вывод: x(i), k, diff(i)"/]
+    OUT_RES --> END_OK(["Конец"])
+
+    CHECK_EPS -- "Нет" --> CHECK_K{"k < M?"}
+    CHECK_K -- "Да" --> INC_K
+    CHECK_K -- "Нет" --> OUT_NOCONV[/"Вывод: Решение не достигло заданной <br/> точности за ограничение <br/> по итерациям"/]
+    OUT_NOCONV --> OUT_RES2[/"Вывод: x(i), k, diff(i)"/]
+    OUT_RES2 --> END_FAIL2(["Конец"])
