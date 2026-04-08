@@ -1,0 +1,57 @@
+flowchart TD
+    START(["Начало"])
+    START --> INPUT[/"Ввод: a, b, eps, maxIter,<br/>f(a), f(b), f'(x), f''(x)"/]
+    INPUT --> LEFT_ROOT{"|f(a)| ≤ ZERO_EPS?"}
+
+    LEFT_ROOT -- "Да" --> OUT_LEFT[/"Вывод: x = a, f(x) = f(a),<br/>корень найден на левой границе"/]
+    OUT_LEFT --> END_OK(["Конец"])
+
+    LEFT_ROOT -- "Нет" --> RIGHT_ROOT{"|f(b)| ≤ ZERO_EPS?"}
+    RIGHT_ROOT -- "Да" --> OUT_RIGHT[/"Вывод: x = b, f(x) = f(b),<br/>корень найден на правой границе"/]
+    OUT_RIGHT --> END_OK
+
+    RIGHT_ROOT -- "Нет" --> CALC_MAX["maxAbsDerivative ← max|f'(x)| на [a;b]"]
+    CALC_MAX --> CHECK_DER{"maxAbsDerivative > DERIVATIVE_EPS?"}
+    CHECK_DER -- "Нет" --> ERR_DER[/"Вывод: невозможно построить φ(x),<br/>производная слишком мала"/]
+    ERR_DER --> END_FAIL(["Конец"])
+
+    CHECK_DER -- "Да" --> CHECK_SIGN{"Знак f'(x) на [a;b] положительный?"}
+    CHECK_SIGN -- "Да" --> LAMBDA_NEG["lambda ← -1 / maxAbsDerivative"]
+    CHECK_SIGN -- "Нет" --> LAMBDA_POS["lambda ← 1 / maxAbsDerivative"]
+
+    LAMBDA_NEG --> CALC_Q
+    LAMBDA_POS --> CALC_Q["Построить φ'(x) = 1 + lambda · f'(x),<br/>вычислить q = max|φ'(x)| на [a;b]"]
+    CALC_Q --> CHECK_Q{"q < 1?"}
+
+    CHECK_Q -- "Нет" --> ERR_Q[/"Вывод: достаточное условие<br/>сходимости не выполняется"/]
+    ERR_Q --> END_FAIL
+
+    CHECK_Q -- "Да" --> CHECK_LEFT{"f(a) · f''(a) > 0?"}
+    CHECK_LEFT -- "Да" --> CHECK_RIGHT1{"f(b) · f''(b) > 0?"}
+    CHECK_LEFT -- "Нет" --> CHECK_RIGHT2{"f(b) · f''(b) > 0?"}
+
+    CHECK_RIGHT1 -- "Нет" --> START_A["start ← a"]
+    CHECK_RIGHT1 -- "Да" --> COMPARE_AB{"|f(a)| ≤ |f(b)|?"}
+    COMPARE_AB -- "Да" --> START_A
+    COMPARE_AB -- "Нет" --> START_B["start ← b"]
+
+    CHECK_RIGHT2 -- "Да" --> START_B
+    CHECK_RIGHT2 -- "Нет" --> ERR_START[/"Вывод: не удалось выбрать<br/>начальное приближение"/]
+    ERR_START --> END_FAIL
+
+    START_A --> INIT["x ← start,<br/>diff ← 0,<br/>k ← 0"]
+    START_B --> INIT
+
+    INIT --> CHECK_K{"k < maxIter?"}
+    CHECK_K -- "Нет" --> OUT_LIMIT[/"Вывод: достигнут предел итераций,<br/>x, f(x), diff"/]
+    OUT_LIMIT --> END_FAIL
+
+    CHECK_K -- "Да" --> INC_K["k ← k + 1"]
+    INC_K --> CALC_NEXT["next ← x + lambda · f(x)"]
+    CALC_NEXT --> UPDATE["diff ← |next - x|,<br/>x ← next"]
+    UPDATE --> CALC_FX["fx ← f(x)"]
+    CALC_FX --> CHECK_EPS{"diff ≤ eps<br/>или |fx| ≤ eps?"}
+
+    CHECK_EPS -- "Да" --> OUT_OK[/"Вывод: x, f(x), diff,<br/>число итераций k"/]
+    OUT_OK --> END_OK
+    CHECK_EPS -- "Нет" --> CHECK_K

@@ -1,0 +1,54 @@
+flowchart TD
+    START(["Начало"])
+    START --> INPUT[/"Ввод: a, b, eps, maxIter,<br/>f(a), f(b), f''(a), f''(b)"/]
+    INPUT --> LEFT_ROOT{"|f(a)| ≤ ZERO_EPS?"}
+
+    LEFT_ROOT -- "Да" --> OUT_LEFT[/"Вывод: x = a, f(x) = f(a),<br/>корень найден на левой границе"/]
+    OUT_LEFT --> END_OK(["Конец"])
+
+    LEFT_ROOT -- "Нет" --> RIGHT_ROOT{"|f(b)| ≤ ZERO_EPS?"}
+    RIGHT_ROOT -- "Да" --> OUT_RIGHT[/"Вывод: x = b, f(x) = f(b),<br/>корень найден на правой границе"/]
+    OUT_RIGHT --> END_OK
+
+    RIGHT_ROOT -- "Нет" --> CHECK_LEFT{"f(a) · f''(a) > 0?"}
+    CHECK_LEFT -- "Да" --> CHECK_RIGHT1{"f(b) · f''(b) > 0?"}
+    CHECK_LEFT -- "Нет" --> CHECK_RIGHT2{"f(b) · f''(b) > 0?"}
+
+    CHECK_RIGHT1 -- "Нет" --> X0_A["x0 ← a"]
+    CHECK_RIGHT1 -- "Да" --> COMPARE_AB{"|f(a)| ≤ |f(b)|?"}
+    COMPARE_AB -- "Да" --> X0_A
+    COMPARE_AB -- "Нет" --> X0_B["x0 ← b"]
+
+    CHECK_RIGHT2 -- "Да" --> X0_B
+    CHECK_RIGHT2 -- "Нет" --> ERR_START[/"Вывод: не удалось выбрать<br/>начальное приближение"/]
+    ERR_START --> END_FAIL(["Конец"])
+
+    X0_A --> DELTA["delta ← min((b - a) / 10,<br/>max(eps, 1e-3))"]
+    X0_B --> DELTA
+    DELTA --> CHECK_SIDE{"|x0 - a| ≤ ZERO_EPS?"}
+    CHECK_SIDE -- "Да" --> INIT_LEFT["x1 ← x0 + delta,<br/>prev ← x0,<br/>cur ← x1,<br/>diff ← |cur - prev|,<br/>k ← 0"]
+    CHECK_SIDE -- "Нет" --> INIT_RIGHT["x1 ← x0 - delta,<br/>prev ← x0,<br/>cur ← x1,<br/>diff ← |cur - prev|,<br/>k ← 0"]
+
+    INIT_LEFT --> CHECK_K
+    INIT_RIGHT --> CHECK_K
+
+    CHECK_K{"k < maxIter?"}
+    CHECK_K -- "Нет" --> OUT_LIMIT[/"Вывод: достигнут предел итераций,<br/>cur, f(cur), diff"/]
+    OUT_LIMIT --> END_FAIL
+
+    CHECK_K -- "Да" --> INC_K["k ← k + 1"]
+    INC_K --> CALC_F["fPrev ← f(prev),<br/>fCur ← f(cur)"]
+    CALC_F --> CALC_DEN["denominator ← fCur - fPrev"]
+    CALC_DEN --> CHECK_DEN{"|denominator| > ZERO_EPS?"}
+
+    CHECK_DEN -- "Нет" --> ERR_DEN[/"Вывод: знаменатель в методе секущих<br/>обратился в 0"/]
+    ERR_DEN --> END_FAIL
+
+    CHECK_DEN -- "Да" --> CALC_NEXT["next ← cur - ((cur - prev) / denominator) · fCur"]
+    CALC_NEXT --> UPDATE["diff ← |next - cur|,<br/>prev ← cur,<br/>cur ← next"]
+    UPDATE --> CALC_FNEXT["fNext ← f(cur)"]
+    CALC_FNEXT --> CHECK_EPS{"diff ≤ eps<br/>или |fNext| ≤ eps?"}
+
+    CHECK_EPS -- "Да" --> OUT_OK[/"Вывод: cur, f(cur), diff,<br/>число итераций k"/]
+    OUT_OK --> END_OK
+    CHECK_EPS -- "Нет" --> CHECK_K

@@ -1,0 +1,25 @@
+flowchart TD
+    START(["Начало"])
+    START --> INPUT[/"Ввод: x0, y0, eps, maxIter,<br/>f1(x,y), f2(x,y), df1dx, df1dy, df2dx, df2dy"/]
+    INPUT --> INIT["x ← x0,<br/>y ← y0,<br/>dx ← 0,<br/>dy ← 0,<br/>k ← 0"]
+
+    INIT --> CHECK_K{"k < maxIter?"}
+    CHECK_K -- "Нет" --> OUT_LIMIT[/"Вывод: достигнут предел итераций,<br/>x, y, |dx|, |dy|"/]
+    OUT_LIMIT --> END_FAIL(["Конец"])
+
+    CHECK_K -- "Да" --> INC_K["k ← k + 1"]
+    INC_K --> CALC_F["f1 ← f1(x, y),<br/>f2 ← f2(x, y)"]
+    CALC_F --> CALC_J["a ← df1dx(x, y), b ← df1dy(x, y),<br/>c ← df2dx(x, y), d ← df2dy(x, y)"]
+    CALC_J --> CALC_DET["det ← a · d - b · c"]
+    CALC_DET --> CHECK_DET{"|det| > ZERO_EPS?"}
+
+    CHECK_DET -- "Нет" --> ERR_DET[/"Вывод: Якобиан вырожден<br/>или почти вырожден"/]
+    ERR_DET --> END_FAIL
+
+    CHECK_DET -- "Да" --> CALC_DELTA["dx ← (b · f2 - d · f1) / det,<br/>dy ← (c · f1 - a · f2) / det"]
+    CALC_DELTA --> UPDATE["x ← x + dx,<br/>y ← y + dy"]
+    UPDATE --> CHECK_EPS{"max(|dx|, |dy|) ≤ eps?"}
+
+    CHECK_EPS -- "Да" --> OUT_OK[/"Вывод: x, y, f1(x, y), f2(x, y),<br/>|dx|, |dy|, число итераций k"/]
+    OUT_OK --> END_OK(["Конец"])
+    CHECK_EPS -- "Нет" --> CHECK_K

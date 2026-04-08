@@ -1,0 +1,109 @@
+flowchart TD
+    START(["Начало"])
+    START --> OPEN_GUI["Открытие GUI-приложения"]
+    OPEN_GUI --> CHOOSE_TASK{"Выбрана вкладка?"}
+
+    CHOOSE_TASK -- "Уравнение" --> EQ_SOURCE{"Источник данных?"}
+    CHOOSE_TASK -- "Система" --> SYS_SOURCE{"Источник данных?"}
+
+    EQ_SOURCE -- "GUI-ввод" --> EQ_READ[/"Ввод: уравнение, метод,<br/>a, b, eps, M"/]
+    EQ_SOURCE -- "Файл" --> EQ_FILE[/"Чтение из файла:<br/>equationId, methodId, a, b, eps, M"/]
+    EQ_READ --> EQ_PARSE
+    EQ_FILE --> EQ_PARSE
+
+    EQ_PARSE["Проверка и разбор входных данных"] --> EQ_VALID{"Данные корректны?"}
+    EQ_VALID -- "Нет" --> EQ_ERR[/"Сообщение об ошибке"/]
+    EQ_ERR --> END_EQ_FAIL(["Конец"])
+    EQ_VALID -- "Да" --> EQ_ANALYZE[["analyzeInterval(f, a, b)"]]
+
+    EQ_ANALYZE --> EQ_SIGN{"Есть смена знака<br/>или корень на границе?"}
+    EQ_SIGN -- "Нет" --> EQ_ERR_SIGN[/"Ошибка: на интервале не обнаружена<br/>смена знака функции"/]
+    EQ_ERR_SIGN --> END_EQ_FAIL
+    EQ_SIGN -- "Да" --> EQ_UNIQUE{"Подтверждена<br/>единственность корня?"}
+
+    EQ_UNIQUE -- "Нет" --> EQ_ERR_UNIQUE[/"Ошибка: выберите меньший интервал"/]
+    EQ_ERR_UNIQUE --> END_EQ_FAIL
+    EQ_UNIQUE -- "Да" --> EQ_ENDPOINT{"Корень уже на границе?"}
+
+    EQ_ENDPOINT -- "Да" --> EQ_OUT_ENDPOINT[/"Вывод: x, f(x), число итераций = 0"/]
+    EQ_OUT_ENDPOINT --> EQ_SAVE{"Сохранить результат?"}
+
+    EQ_ENDPOINT -- "Нет" --> EQ_METHOD{"Выбранный метод?"}
+
+    EQ_METHOD -- "Хорды" --> CHORD_INIT["Выбрать фиксированный конец<br/>по правилу f(x)·f''(x) > 0"]
+    CHORD_INIT --> CHORD_STATE["x ← другой конец интервала,<br/>k ← 0"]
+    CHORD_STATE --> CHORD_CHECK{"k < M?"}
+    CHORD_CHECK -- "Нет" --> EQ_OUT_LIMIT[/"Вывод: достигнут предел итераций"/]
+    CHORD_CHECK -- "Да" --> CHORD_STEP["Вычислить x(k+1)<br/>методом хорд"]
+    CHORD_STEP --> CHORD_DEN{"Знаменатель ≠ 0?"}
+    CHORD_DEN -- "Нет" --> EQ_ERR_DEN1[/"Ошибка: знаменатель в методе хорд = 0"/]
+    EQ_ERR_DEN1 --> END_EQ_FAIL
+    CHORD_DEN -- "Да" --> CHORD_DIFF["diff ← |x(k+1) - x(k)|,<br/>k ← k + 1"]
+    CHORD_DIFF --> CHORD_STOP{"diff ≤ eps<br/>или |f(x)| ≤ eps?"}
+    CHORD_STOP -- "Нет" --> CHORD_CHECK
+    CHORD_STOP -- "Да" --> EQ_OUT_OK
+
+    EQ_METHOD -- "Секущие" --> SECANT_INIT["Выбрать x0 по правилу<br/>f(x)·f''(x) > 0"]
+    SECANT_INIT --> SECANT_X1["Выбрать x1 рядом с x0"]
+    SECANT_X1 --> SECANT_CHECK{"k < M?"}
+    SECANT_CHECK -- "Нет" --> EQ_OUT_LIMIT
+    SECANT_CHECK -- "Да" --> SECANT_STEP["Вычислить x(k+1)<br/>методом секущих"]
+    SECANT_STEP --> SECANT_DEN{"Знаменатель ≠ 0?"}
+    SECANT_DEN -- "Нет" --> EQ_ERR_DEN2[/"Ошибка: знаменатель в методе секущих = 0"/]
+    EQ_ERR_DEN2 --> END_EQ_FAIL
+    SECANT_DEN -- "Да" --> SECANT_DIFF["diff ← |x(k+1) - x(k)|,<br/>k ← k + 1"]
+    SECANT_DIFF --> SECANT_STOP{"diff ≤ eps<br/>или |f(x)| ≤ eps?"}
+    SECANT_STOP -- "Нет" --> SECANT_CHECK
+    SECANT_STOP -- "Да" --> EQ_OUT_OK
+
+    EQ_METHOD -- "Простая итерация" --> SI_DER["Вычислить max|f'(x)| на [a;b]"]
+    SI_DER --> SI_SMALL{"max|f'(x)| > 0?"}
+    SI_SMALL -- "Нет" --> EQ_ERR_DER[/"Ошибка: невозможно построить φ(x)"/]
+    EQ_ERR_DER --> END_EQ_FAIL
+    SI_SMALL -- "Да" --> SI_LAMBDA["Построить φ(x) = x + λf(x),<br/>выбрать λ"]
+    SI_LAMBDA --> SI_Q["Вычислить q = max|φ'(x)|"]
+    SI_Q --> SI_CHECK{"q < 1?"}
+    SI_CHECK -- "Нет" --> EQ_ERR_Q[/"Ошибка: достаточное условие<br/>сходимости не выполняется"/]
+    EQ_ERR_Q --> END_EQ_FAIL
+    SI_CHECK -- "Да" --> SI_START["Выбрать x0,<br/>k ← 0"]
+    SI_START --> SI_LOOP{"k < M?"}
+    SI_LOOP -- "Нет" --> EQ_OUT_LIMIT
+    SI_LOOP -- "Да" --> SI_STEP["Вычислить x(k+1) = φ(x(k))"]
+    SI_STEP --> SI_DIFF["diff ← |x(k+1) - x(k)|,<br/>k ← k + 1"]
+    SI_DIFF --> SI_STOP{"diff ≤ eps<br/>или |f(x)| ≤ eps?"}
+    SI_STOP -- "Нет" --> SI_LOOP
+    SI_STOP -- "Да" --> EQ_OUT_OK
+
+    EQ_OUT_OK[/"Вывод: x, f(x), diff,<br/>число итераций"/] --> EQ_SAVE
+    EQ_OUT_LIMIT --> EQ_SAVE
+    EQ_SAVE -- "Да" --> EQ_WRITE[/"Запись результата в файл"/]
+    EQ_SAVE -- "Нет" --> END_EQ_OK(["Конец"])
+    EQ_WRITE --> END_EQ_OK
+
+    SYS_SOURCE -- "GUI-ввод" --> SYS_READ[/"Ввод: система, x0, y0, eps, M"/]
+    SYS_SOURCE -- "Файл" --> SYS_FILE[/"Чтение из файла:<br/>systemId, x0, y0, eps, M"/]
+    SYS_READ --> SYS_PARSE
+    SYS_FILE --> SYS_PARSE
+
+    SYS_PARSE["Проверка и разбор входных данных"] --> SYS_VALID{"Данные корректны?"}
+    SYS_VALID -- "Нет" --> SYS_ERR[/"Сообщение об ошибке"/]
+    SYS_ERR --> END_SYS_FAIL(["Конец"])
+    SYS_VALID -- "Да" --> SYS_INIT["x ← x0, y ← y0, k ← 0"]
+
+    SYS_INIT --> SYS_CHECK{"k < M?"}
+    SYS_CHECK -- "Нет" --> SYS_OUT_LIMIT[/"Вывод: достигнут предел итераций"/]
+    SYS_CHECK -- "Да" --> SYS_J["Вычислить f(x,y), g(x,y),<br/>элементы Якобиана и det(J)"]
+    SYS_J --> SYS_DET{"det(J) ≠ 0?"}
+    SYS_DET -- "Нет" --> SYS_ERR_DET[/"Ошибка: Якобиан вырожден<br/>или почти вырожден"/]
+    SYS_ERR_DET --> END_SYS_FAIL
+    SYS_DET -- "Да" --> SYS_DELTA["Решить систему Ньютона,<br/>найти dx, dy"]
+    SYS_DELTA --> SYS_NEXT["x ← x + dx,<br/>y ← y + dy,<br/>k ← k + 1"]
+    SYS_NEXT --> SYS_STOP{"max(|dx|, |dy|) ≤ eps?"}
+    SYS_STOP -- "Нет" --> SYS_CHECK
+    SYS_STOP -- "Да" --> SYS_OUT_OK[/"Вывод: x, y, f(x,y), g(x,y),<br/>|dx|, |dy|, число итераций"/]
+
+    SYS_OUT_OK --> SYS_SAVE{"Сохранить результат?"}
+    SYS_OUT_LIMIT --> SYS_SAVE
+    SYS_SAVE -- "Да" --> SYS_WRITE[/"Запись результата в файл"/]
+    SYS_SAVE -- "Нет" --> END_SYS_OK(["Конец"])
+    SYS_WRITE --> END_SYS_OK

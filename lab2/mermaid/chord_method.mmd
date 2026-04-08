@@ -1,0 +1,49 @@
+flowchart TD
+    START(["Начало"])
+    START --> INPUT[/"Ввод: a, b, eps, maxIter,<br/>f(a), f(b), f''(a), f''(b)"/]
+    INPUT --> LEFT_ROOT{"|f(a)| ≤ ZERO_EPS?"}
+
+    LEFT_ROOT -- "Да" --> OUT_LEFT[/"Вывод: x = a, f(x) = f(a),<br/>корень найден на левой границе"/]
+    OUT_LEFT --> END_OK(["Конец"])
+
+    LEFT_ROOT -- "Нет" --> RIGHT_ROOT{"|f(b)| ≤ ZERO_EPS?"}
+    RIGHT_ROOT -- "Да" --> OUT_RIGHT[/"Вывод: x = b, f(x) = f(b),<br/>корень найден на правой границе"/]
+    OUT_RIGHT --> END_OK
+
+    RIGHT_ROOT -- "Нет" --> CHECK_LEFT{"f(a) · f''(a) > 0?"}
+    CHECK_LEFT -- "Да" --> CHECK_RIGHT1{"f(b) · f''(b) > 0?"}
+    CHECK_LEFT -- "Нет" --> CHECK_RIGHT2{"f(b) · f''(b) > 0?"}
+
+    CHECK_RIGHT1 -- "Нет" --> FIX_A["fixed ← a"]
+    CHECK_RIGHT1 -- "Да" --> COMPARE_AB{"|f(a)| ≤ |f(b)|?"}
+    COMPARE_AB -- "Да" --> FIX_A
+    COMPARE_AB -- "Нет" --> FIX_B["fixed ← b"]
+
+    CHECK_RIGHT2 -- "Да" --> FIX_B
+    CHECK_RIGHT2 -- "Нет" --> ERR_START[/"Вывод: не удалось выбрать<br/>начальное приближение"/]
+    ERR_START --> END_FAIL(["Конец"])
+
+    FIX_A --> INIT_A["x ← b,<br/>fixedValue ← f(a),<br/>k ← 0,<br/>diff ← 0"]
+    FIX_B --> INIT_B["x ← a,<br/>fixedValue ← f(b),<br/>k ← 0,<br/>diff ← 0"]
+    INIT_A --> CHECK_K
+    INIT_B --> CHECK_K
+
+    CHECK_K{"k < maxIter?"}
+    CHECK_K -- "Нет" --> OUT_LIMIT[/"Вывод: достигнут предел итераций,<br/>x, f(x), diff"/]
+    OUT_LIMIT --> END_FAIL
+
+    CHECK_K -- "Да" --> INC_K["k ← k + 1"]
+    INC_K --> CALC_FX["fx ← f(x),<br/>denominator ← fixedValue - fx"]
+    CALC_FX --> CHECK_DEN{"|denominator| > ZERO_EPS?"}
+
+    CHECK_DEN -- "Нет" --> ERR_DEN[/"Вывод: знаменатель в методе хорд<br/>обратился в 0"/]
+    ERR_DEN --> END_FAIL
+
+    CHECK_DEN -- "Да" --> CALC_NEXT["next ← x - ((fixed - x) / denominator) · fx"]
+    CALC_NEXT --> CALC_DIFF["diff ← |next - x|,<br/>x ← next"]
+    CALC_DIFF --> CALC_FNEXT["fNext ← f(x)"]
+    CALC_FNEXT --> CHECK_EPS{"diff ≤ eps<br/>или |fNext| ≤ eps?"}
+
+    CHECK_EPS -- "Да" --> OUT_OK[/"Вывод: x, f(x), diff,<br/>число итераций k"/]
+    OUT_OK --> END_OK
+    CHECK_EPS -- "Нет" --> CHECK_K
