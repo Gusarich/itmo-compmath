@@ -1,1 +1,23 @@
+# OS / editor
+.DS_Store
+.idea/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv*/
+
+# Java / IntelliJ builds
 *.class
+*.jar
+out/
+build/
+tmp/
+
+# LaTeX build artifacts
+*.aux
+*.log
+*.out
+
+# Root-level reference PDFs
+/*.pdf

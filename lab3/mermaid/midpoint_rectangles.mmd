@@ -1,0 +1,21 @@
+flowchart TD
+    START(["Начало"])
+    START --> TITLE["Метод средних прямоугольников"]
+    TITLE --> INPUT[/"Ввод: a, b, n,<br/>f(x)"/]
+    INPUT --> INIT["Подготовка:<br/>h ← (b - a) / n,<br/>sum ← 0,<br/>i ← 0"]
+
+    INIT --> CHECK_I{"i < n?"}
+    CHECK_I -- "Нет" --> CALC_I["Вычислить интеграл:<br/>I ← h · sum"]
+    CALC_I --> OUT_OK[/"Вывод: I"/]
+    OUT_OK --> END_OK(["Конец"])
+
+    CHECK_I -- "Да" --> CALC_X["x_(i+1/2) ← a + (i + 0.5) · h"]
+    CALC_X --> CALC_F["value ← f(x_(i+1/2))"]
+    CALC_F --> CHECK_F{"value конечно?"}
+
+    CHECK_F -- "Нет" --> ERR_F[/"Вывод: ошибка вычисления f(x_(i+1/2))"/]
+    ERR_F --> END_FAIL(["Конец"])
+
+    CHECK_F -- "Да" --> ADD["Накопить сумму:<br/>sum ← sum + value"]
+    ADD --> NEXT["i ← i + 1"]
+    NEXT --> CHECK_I

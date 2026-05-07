@@ -1,0 +1,36 @@
+flowchart TD
+    START(["Начало"])
+    START --> TITLE["Метод Симпсона"]
+    TITLE --> INPUT[/"Ввод: a, b, n,<br/>f(x)"/]
+    INPUT --> CHECK_N{"n четное?"}
+
+    CHECK_N -- "Нет" --> ERR_N[/"Вывод: ошибка,<br/>для Симпсона n должно быть четным"/]
+    ERR_N --> END_FAIL(["Конец"])
+
+    CHECK_N -- "Да" --> CALC_EDGE["Вычислить значения на границах:<br/>left ← f(a), right ← f(b)"]
+    CALC_EDGE --> CHECK_EDGE{"left и right<br/>конечны?"}
+
+    CHECK_EDGE -- "Нет" --> ERR_EDGE[/"Вывод: ошибка вычисления<br/>f(a) или f(b)"/]
+    ERR_EDGE --> END_FAIL
+
+    CHECK_EDGE -- "Да" --> INIT["Подготовка:<br/>h ← (b - a) / n,<br/>sum ← left + right,<br/>i ← 1"]
+    INIT --> CHECK_I{"i < n?"}
+
+    CHECK_I -- "Нет" --> CALC_I["Вычислить интеграл:<br/>I ← h · sum / 3"]
+    CALC_I --> OUT_OK[/"Вывод: I"/]
+    OUT_OK --> END_OK(["Конец"])
+
+    CHECK_I -- "Да" --> CALC_X["x_i ← a + i · h"]
+    CALC_X --> CALC_F["value ← f(x_i)"]
+    CALC_F --> CHECK_F{"value конечно?"}
+
+    CHECK_F -- "Нет" --> ERR_F[/"Вывод: ошибка вычисления f(x_i)"/]
+    ERR_F --> END_FAIL
+
+    CHECK_F -- "Да" --> CHECK_PARITY{"i четное?"}
+    CHECK_PARITY -- "Да" --> ADD_EVEN["Учесть четный узел:<br/>sum ← sum + 2 · value"]
+    CHECK_PARITY -- "Нет" --> ADD_ODD["Учесть нечетный узел:<br/>sum ← sum + 4 · value"]
+
+    ADD_EVEN --> NEXT["i ← i + 1"]
+    ADD_ODD --> NEXT
+    NEXT --> CHECK_I

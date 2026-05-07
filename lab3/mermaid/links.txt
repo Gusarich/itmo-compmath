@@ -1,0 +1,5 @@
+mermaid/left_rectangles.mmd
+mermaid/right_rectangles.mmd
+mermaid/midpoint_rectangles.mmd
+mermaid/trapezoid.mmd
+mermaid/simpson.mmd

@@ -1,0 +1,483 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric}
+
+\geometry{margin=2cm}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.35em}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        Федеральное государственное автономное образовательное учреждение\\
+        высшего образования\\
+        <<Национальный исследовательский университет ИТМО>>
+
+        \vspace*{0.28\textheight}
+
+        {\Large \textbf{Отчёт}}\\
+        {\large \textbf{По лабораторной работе №3}}\\
+        {\large по дисциплине <<Вычислительная математика>>}\\
+        {\large \textbf{Вариант: 10}}
+    \end{center}
+
+    \vfill
+
+    \begin{flushright}
+        Студент:\\
+        Седов Даниил Борисович\\
+        Группа Р3216\\
+        Преподаватель:\\
+        Наумова Надежда Александровна
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        г. Санкт-Петербург 2026
+    \end{center}
+\end{titlepage}
+
+\section*{Цель работы}
+Изучить методы численного интегрирования, реализовать составные квадратурные формулы и правило Рунге, а также найти приближенное значение определенного интеграла с заданной точностью.
+
+\section*{Задание}
+Лабораторная работа состоит из вычислительной и программной частей.
+
+Для вычислительной части варианта 10 по таблице задания задан интеграл
+\[
+I=\int\limits_{2}^{4} \left(x^3 - 3x^2 + 7x - 10\right)\,dx.
+\]
+
+Для программной реализации были выбраны и реализованы методы левых прямоугольников, правых прямоугольников, средних прямоугольников, трапеций и Симпсона.
+
+\section*{Порядок выполнения работы}
+\begin{enumerate}
+    \item Выбрать подынтегральную функцию из каталога программы.
+    \item Задать пределы интегрирования $a$ и $b$, а также требуемую точность $\varepsilon$.
+    \item Выбрать численный метод интегрирования.
+    \item Принять начальное число разбиений $n=4$.
+    \item Вычислить приближение $I_h$ на сетке с шагом $h=\dfrac{b-a}{n}$.
+    \item Удвоить число разбиений и получить новое приближение $I_{h/2}$.
+    \item Оценить погрешность по правилу Рунге
+    \[
+    R \approx \frac{|I_{h/2} - I_h|}{2^k - 1}.
+    \]
+    \item Если $R > \varepsilon$, повторять уточнение с удвоением числа разбиений.
+    \item После достижения точности вывести значение интеграла, число разбиений, шаг и оценку Рунге.
+\end{enumerate}
+
+\section*{Вычисление заданного интеграла}
+\subsection*{Точное вычисление}
+Найдем первообразную:
+\[
+F(x)=\frac{x^4}{4}-x^3+\frac{7x^2}{2}-10x.
+\]
+
+Тогда по формуле Ньютона--Лейбница:
+\[
+I = F(4)-F(2).
+\]
+
+Вычислим значения на границах:
+\[
+F(4)=\frac{4^4}{4}-4^3+\frac{7\cdot 4^2}{2}-10\cdot 4 = 64-64+56-40=16,
+\]
+\[
+F(2)=\frac{2^4}{4}-2^3+\frac{7\cdot 2^2}{2}-10\cdot 2 = 4-8+14-20=-10.
+\]
+
+Следовательно,
+\[
+I = 16-(-10)=26.
+\]
+
+\subsection*{Формула Ньютона--Котеса при $n=6$}
+Для закрытой формулы Ньютона--Котеса шестого порядка используем коэффициенты
+\[
+41,\ 216,\ 27,\ 272,\ 27,\ 216,\ 41.
+\]
+Пусть
+\[
+h=\frac{4-2}{6}=\frac{1}{3}.
+\]
+
+Узлы и значения функции:
+
+\begin{table}[H]
+    \centering
+    \caption{Значения функции для формулы Ньютона--Котеса при $n=6$}
+    \begin{tabular}{cccccccc}
+        \toprule
+        $i$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 \\
+        \midrule
+        $x_i$ & 2,000 & 2,333 & 2,667 & 3,000 & 3,333 & 3,667 & 4,000 \\
+        $f(x_i)$ & 0,000 & 2,704 & 6,296 & 11,000 & 17,037 & 24,630 & 34,000 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Тогда
+\[
+I_{NC6}=\frac{b-a}{840}\left(
+41f_0+216f_1+27f_2+272f_3+27f_4+216f_5+41f_6
+\right).
+\]
+
+Подстановка значений дает:
+\[
+\begin{aligned}
+I_{NC6}=\frac{2}{840}\bigl(&41\cdot 0 + 216\cdot 2{,}7037 + 27\cdot 6{,}2963 + 272\cdot 11 \\
+&+ 27\cdot 17{,}0370 + 216\cdot 24{,}6296 + 41\cdot 34\bigr)\approx 26{,}000.
+\end{aligned}
+\]
+
+Следовательно,
+\[
+I_{NC6}\approx 26.
+\]
+
+\subsection*{Средние прямоугольники, трапеции и Симпсон при $n=10$}
+Разобьем отрезок $[2;4]$ на $10$ равных частей:
+\[
+h=\frac{4-2}{10}=0{,}2.
+\]
+
+Точки сетки и значения функции:
+
+\begin{table}[H]
+    \centering
+    \caption{Значения функции на равномерной сетке при $n=10$}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{cccccccccccc}
+        \toprule
+        $i$ & 0 & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+        \midrule
+        $x_i$ & 2,0 & 2,2 & 2,4 & 2,6 & 2,8 & 3,0 & 3,2 & 3,4 & 3,6 & 3,8 & 4,0 \\
+        $f(x_i)$ & 0,000 & 1,528 & 3,344 & 5,496 & 8,032 & 11,000 & 14,448 & 18,424 & 22,976 & 28,152 & 34,000 \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+Для метода средних прямоугольников нужны середины частичных отрезков:
+
+\begin{table}[H]
+    \centering
+    \caption{Средние точки для формулы средних прямоугольников}
+    \begin{tabular}{ccccccccccc}
+        \toprule
+        $i$ & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 \\
+        \midrule
+        $x_{i-\frac12}$ & 2,1 & 2,3 & 2,5 & 2,7 & 2,9 & 3,1 & 3,3 & 3,5 & 3,7 & 3,9 \\
+        $f(x_{i-\frac12})$ & 0,731 & 2,397 & 4,375 & 6,713 & 9,459 & 12,661 & 16,367 & 20,625 & 25,483 & 30,989 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsubsection*{Метод средних прямоугольников}
+\[
+\begin{aligned}
+I_{\text{ср}} = 0{,}2 \cdot (&0{,}731 + 2{,}397 + 4{,}375 + 6{,}713 + 9{,}459 \\
+&+ 12{,}661 + 16{,}367 + 20{,}625 + 25{,}483 + 30{,}989) \\
+&= 25{,}960.
+\end{aligned}
+\]
+
+\subsubsection*{Метод трапеций}
+\[
+\begin{aligned}
+I_{\text{тр}} = 0{,}2\Bigl(&\frac{0 + 34}{2} + 1{,}528 + 3{,}344 + 5{,}496 + 8{,}032 \\
+&+ 11 + 14{,}448 + 18{,}424 + 22{,}976 + 28{,}152\Bigr) \\
+&= 26{,}080.
+\end{aligned}
+\]
+
+\subsubsection*{Формула Симпсона}
+\[
+\begin{aligned}
+I_{\text{S}}=\frac{0{,}2}{3}\Bigl(&0 + 34 + 4(1{,}528 + 5{,}496 + 11 + 18{,}424 + 28{,}152) \\
+&+2(3{,}344 + 8{,}032 + 14{,}448 + 22{,}976)\Bigr)=26.
+\end{aligned}
+\]
+
+\subsection*{Сравнение с точным значением}
+\begin{table}[H]
+    \centering
+    \caption{Сравнение методов с точным значением интеграла}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{>{\raggedright\arraybackslash}p{5.3cm}ccc}
+        \toprule
+        Метод & Приближенное значение & Абсолютная погрешность & Относительная погрешность \\
+        \midrule
+        Ньютона--Котеса, $n=6$ & 26,000 & 0,000 & 0,0000\% \\
+        Средние прямоугольники, $n=10$ & 25,960 & 0,040 & 0,1538\% \\
+        Трапеции, $n=10$ & 26,080 & 0,080 & 0,3077\% \\
+        Симпсона, $n=10$ & 26,000 & 0,000 & 0,0000\% \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+\section*{Рабочие формулы методов}
+\[
+I_{\text{лев}} = h \sum_{i=0}^{n-1} f(x_i),
+\qquad
+I_{\text{прав}} = h \sum_{i=1}^{n} f(x_i),
+\]
+\[
+I_{\text{ср}} = h \sum_{i=1}^{n} f\left(x_{i-\frac12}\right),
+\qquad
+I_{\text{тр}} = h\left(\frac{f(x_0)+f(x_n)}{2} + \sum_{i=1}^{n-1}f(x_i)\right),
+\]
+\[
+I_{\text{S}}=\frac{h}{3}\left(
+f(x_0)+f(x_n)+4\sum_{\substack{i=1\\ i\ \text{нечетное}}}^{n-1}f(x_i)
++2\sum_{\substack{i=2\\ i\ \text{четное}}}^{n-2}f(x_i)
+\right).
+\]
+
+Для оценки погрешности использовалось правило Рунге:
+\[
+R \approx \frac{|I_{h/2} - I_h|}{2^k - 1},
+\]
+где $k=1$ для левых и правых прямоугольников, $k=2$ для средних прямоугольников и трапеций, $k=4$ для формулы Симпсона.
+\section*{Блок-схема реализованного алгоритма}
+\begin{itemize}
+    \item Левые прямоугольники:
+    \href{https://mermaid.live/edit#pako:eNqFk-1qGkEUhm9lmF-RrPErrrtLSBE_6BIxJd2ANFtkjZvsUt0NG01tRcgHTQoJpIT-Ki29BWsqlSYa6BXM3EKvpGdmXGPaQP2hM8573vPuM2e7eNuv21jDOw3_9bZjBS1k5E0Pwee5kd0wFrZMTL6QPj0jfXJDJiZ-GZk7RtHoKjJ0o1Rgus9kSI_JhHxHIB2SAT2n7xC5o4f0ktySCT0h13B6Qy_ImIzIT1gPwE_YcRNup5efbRpbMfC7IgPmpiFLQjUJedJKLYit7ix0IiaOTeu4elqnGyzFV1bDOvEsA-jT13ihg36ffkALNRRFVgTFQr_9dpMfxMXWFRseLGyhiw65p4XcWlXvmthFK8h7YuKeUEwPQIQ4LsBgYlGSLeWqOot1BTTOyIgeAZsRPaYXCBiMIeOQXNNDRlek1Hl_B_36gSDZjI8w4p7rm0Z1fU0QouchI_2eiRBwbaGchyW_xU-gG0O0U3GHjyX_SPrzuStQ1qkKIBZaRC4L5TyMVLmXF0F-YDXaNi-Aa6q6kYfi4hzGYjdU80lgyc7geyKozqcrPsK1sLEB_f5CAFf-HqB-Y1eO-PiFwIds4ujlLFRIitvMQBWzeul_qIr_oMrm89OXhD_I3fR26RHM-y25pSfagzFjv4uIP_kMDlhwq3KhwkZYEHdBlphJ2NH8EJoelvBu4Nax1gratoSbdtC02BZ3WYWJW47dhBYaLOtW8MrEpteDmj3Le-H7zbAs8Nu7DtZ2rMY-7Np7datl511rN7Cas38D26vbQc5vey2speQUN8FaF3ewllDSSxklqSwriUw6EU8qEn6DtWhqSVZUOa7KajIlJ9OqkupJ-C3vG19S1WQmnlIzy8llWc0ocu8PEdG5Aw}{Открыть в Mermaid Live}
+    \item Правые прямоугольники:
+    \href{https://mermaid.live/edit#pako:eNqFk99qGkEUxl9lmCsla9T13-5SUsQ_dImYYjcQmi2yiWuUumvYuGlaEZqExpYEUkKvSktv-gDWNFRqNNAnmHmFPknPzLjGtIF6oTPOd77z7W_OdvF2u2ZjDddb7RfbDcvrICNvugg-T4xsxQhtmph8JgPaJwMyJlMTPwsvHKNIZAUZulEqMN0nckWPyJR8R-SGvoaCIT2lb_iGnpNrMqXH5BLOx_SMTMiI_IT1EByFIbfhhnr58bqxGQXHCzJkfhqyJLQlIVd6sOVFV-qhg7CJo7M6rp7V6QbL8YXVsE48zRD6DDRe2EC_T96j0BaKICuMooHfnu_wg5jYNvkmzoMFLXTRIfeokFut6l0Tg-jdV-Q-NHFPaGZHIEMcGaAwsSjKlnJVnQW7AB59MqKHgHJEj-gZAgoTSHlFLjmwscip8wQN9OsHgmxzQsKIe66tG9W1VcGIngaU9FsqQsC1hXIelvwmP4JuAtFOxD3el_wDGSzm3oCyg6pAYqEl1GShGncjbdzKiyDft1q-zQvgoqrN8F1xcQFksRuo-SywZH34ngqqi-mK93AtVCrQ7y8EcOlvAeo3dumID2AA_IrNHD2fhwpIcZs5qGJWL_0PVfEfVNl8fvai8Ae5md0uPYSJvybX9Fi7M2jsdwnxJ5_DAQtuVS5ssCEWxJsgi88l7GhxDE0XS3jHa9aw1vF8W8KO7TkW2-IuqzBxp2E70EKDZc3ynpvYdHtQs2u5T9ttJyjz2v5OA2t1q7UHO3-3ZnXsfNPa8Sxn_q9nuzXby7V9t4O1hJLhJljr4gOsxZXUckaRlaQSz6TiMVmR8EusRRLLaUVNx9S0KifSckpVEj0Jv-J9Y8uqKmdiCTWTlJNpNaOke38A6bi8LQ}{Открыть в Mermaid Live}
+    \item Средние прямоугольники:
+    \href{https://mermaid.live/edit#pako:eNqFU-1OGkEUfZXJ_IKwwLII7G6MDeEj3UiwoWtC6jZklVVI3cWsYGkJiUqqTTSxMf3VtOkrUJTUVMWkTzDzCn2S3plhEa1J98fszN57zj177p0e3mjVHazjze3W242G7beRmbc8BM9LM1sxQ2sWJt_IkB6TIbkmEwu_Ds-FUTS6hEzDLBVY3lcypodkQi4RPaD7ZEwuyS25oh8QuaP79IzckAkdkAvIuKanLER-wX4EnIKSE3FKo_xi1VyLA-c5GTFGHdkSWpeQJy2u-_GlzVA3bOH4FMezpzjDZEq-MwyrxPWMoM5Q58AG-nP0CYXWURTZYRQP-HY7Lg_I4tgUBy4sKGGICrnnhdxyzehZuIkWkffMwn2RMQ1AEuKWgRUWFpBsKVczmKxzegJGXtEDsPKKHtJTBB7cgsYxuQDDwGGh0uD1G-j3TwTKZv4IIs65smrWVpaFQ_Qk8Mi490Qk8NxCOQ9b3skvkHcL0o5EH59S_pkM53VXAdathZqRRFwJc1k2iqBQExY5lgoziY2HAqv34CKA9-ztjsOB0LSAKPwQUpyzttgLMHw6mNpjWCfC6XnFxSe8LlQqUPWRLTAGH8HoH2wMEBnNNWHMB_TskbTAQ042s7CYNUr_M7H4j4nZfH56hfjv3E37DhdkAPfhhg70BwPI3hHE_39mEVBwqnKhyoZbDCdrQGKWwkLz42l5WMJbfrOO9bbfcSTsOr5rsyPuMYSF2w3HhRI6bOu2_8bCltcHzI7tvWq13ADmtzpbDaxv2tu7cOrs1O22k2_aW77tzr76jld3_Fyr47WxnlSTnATrPdzFekJNxTKqoi6oiUwqISuqhN9hPZqMpVUtLWtpTUmmlZSmJvsSfs_ryjFNUzJyUsssKAtpLaOm-38Bj53AUQ}{Открыть в Mermaid Live}
+    \item Трапеции:
+    \href{https://mermaid.live/edit#pako:eNqVlG1r2lAUx7_K5b5SGmvqQ9RQOkTNFix2dCmUNUNijUamsaS6dRNhbZkddLBR9mps7Ct07Urd2lrYJ7j5CvskO_feJMY-MOYbvfee_zn_8zsHB3izWzexjBvt7stNy3B6SCvqNoLPEy2_qkU2dEy-kmP3gByTCzLR8bNo6BnFYktIU7XlEo37Qs7cPTIhP5C7574BwTVcjMiY_AQZV7FYplIrj9e0jTjIjsgJFcnIEFBNQLawWHPiS43ITlTHcU_HopmukF8uVEvFh6zikXsIzsbuLngbQ9H3iJyTK2b3DL7H7gdEj4icMj_0ZgSvb2VWom02eujP6CNqRIyogJxW0_LPtWhgOSjIyz8qFcrsONAxS0DGXMlSkl_QyhW0fUCu3MMHOh7qtpcmEEIexKgCLR2zrKXVVd5TnDflEyET9x3w-w5poYmTULdeex4qIwo2KAPPuo_Nz8uLVIpVJa8us5l-9nyO-ETv8fiJHHsO1YqqUd03aoycgjE66RNqjMO0GLlIDcUQuIn7Y9zud_gDYzXHUdH3BH9vsdeFgDatEwKtAuUWWkT2bZTqHRzZrNR7NmMMI9kDcHwXLrhtldW30O9zBFZnh66ynCtrWnWlfHMy6hQyDwgQr5T_BVi9RZeVWwfZTpUDMQBVi5qyZi2tT8MVCH9htPumt7IgvbG0SgikMvCjwytKJre5Kvfsp_LfyxmYCq-jMrOLd5eegskXi94_ELN97c3S3XX3ySW5dPflmS2j33OI9RmggBQsVaW0TjeY821B2HTp6FN46XQbC7jptOpY7jl9U8Ad0-kY9IgHVKHjnmV2oIQMP-uG81zHuj0EzZZhP-12O77M6fabFpYbRnsbTv2tutEziy2j6Rid4NYx7brpFLp9u4dlSUqxJFge4B0sx6TEvJTOJRaS6WRaFFOSJOBXcJ2SUvNiLpPJZjOZtCRms0MBv2Z1F-bTuVQuJyYzCTEhplLJ9PAvEzJIKw}{Открыть в Mermaid Live}
+    \item Симпсона:
+    \href{https://mermaid.live/edit#pako:eNqVVO1uEkEUfZXJ_IIUyjeUTVNDgNVNG2hwa6pdQ5ayfERYzBa0Skhsja1JTTTGX0ZjjC9AP7BYWkx8gtlX8Em8M7O7bAutyg9gZu6Zc-65Z7eLN1tlDQu40mg93aypRhvJGUVH8LkrpwqyZ0PB5DPpm_ukT0ZkrOCHXtcx8vuXkCzJK1la94kMzF0yJieIfCVDck5-mjuwvCB9gHEUq2UoKbe6Jm8EAPaeHFGQgFQfKvmQ7lssGYGlimfbq-CAhWPVDJe-k00vF3NdBesIVFHGC4APbim4p-i82qqBesTkQ5GCGTpbKBRznNU8sHnJ2HwNeg_JGelzcnJCRubbqTaQjuBkDEZ8p6SIHJoH5q75xhECd55PRDMyTpvLFMWUtMLs_MguG5h73MxZkj9Qy3i7qZV0MZu5zQwGzcA0BDkj-KbE5JTqovTwO6SSqUxybL6AedGdPTh9JbCmGlqljX7vvUMVj-r1IaNerdnrkteZkEPocpsuwXB2ARlyJPfpzOpln_Y-PQLrnllTYD3dMAhEjlzdWu1ZyVC9IIN6YEl3G-5Itz2_VtHEZCknydTfL1QGOQYZNMZHVAa3rsZ88pSQHwF3wM7oVqfJDpgxc9wXflJn-yHHVcrgMlQCN-toEenTlkkz_GIzka5JwBCs3wWD-MxHXLDE-Gvo1ymiIgMocnnAErs3vyYX88tXpyBNDOUFjp355b8FWJod4HWAbRe5KSo4VafCapclrU_KRSh_ojY6mhVPgF4JqOgyU-za1e44kvG0t-I1WRT_O4iOKHf0xBtyJ04bw_ZXUwVJvs_iMP02m8B52dQdqUymmL2XzdGpfGP4navvox_IfAlviYGdDDuz9HcOhekgmHkTf6cJ3X5Rynwmc5XRsv3fWKOXWTmv3QtjyWXX6RPJE1MHyORRsgQ4ZXyX_nM_YIqOfbhq1MtYaBsdzYebmtFU6RJ3KULB7ZrWBH4B_pZV45GCFb0HmMeq_qDVatowo9Wp1rBQURtbsOo8LqttLVNXq4badHYNTS9rRrrV0dtYCAWDYXYLFrp4Gwv-UCg0H48lI8FEMBKOR0PBqA8_g_3YQng-mEwk4gvReCQWX4j1fPg5Yw7Nx5LRZDIYSYTjsUQiEUv2_gCfZwyi}{Открыть в Mermaid Live}
+\end{itemize}
+
+\section*{Реализация (код) численного метода}
+Ниже приведены основные фрагменты реализации программы.
+
+\subsection*{Общий цикл уточнения по правилу Рунге}
+\begin{lstlisting}[language=Java,caption={Общий цикл последовательного уточнения}]
+static IntegrationResult solve(IntegrationInput input, int order, IntegrationFormula formula) {
+    IntegrationPlan plan = IntegrationAnalysis.resolvePlan(input.function, input.a, input.b);
+
+    if (!plan.hasEffectiveSegment()) {
+        return new IntegrationResult(
+                0.0,
+                plan.exactIntegral,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0,
+                0,
+                order,
+                true,
+                plan.note);
+    }
+
+    int n = Lab3Config.INITIAL_PARTITIONS;
+    double previous = formula.integrate(input.function, plan.effectiveA, plan.effectiveB, n);
+    double current = previous;
+    double rungeEstimate = Double.POSITIVE_INFINITY;
+    long refinements = 0;
+    boolean converged = false;
+
+    while (refinements < Lab3Config.MAX_REFINEMENTS) {
+        int nextN = n * 2;
+        current = formula.integrate(input.function, plan.effectiveA, plan.effectiveB, nextN);
+        rungeEstimate = Math.abs(current - previous) / (Math.pow(2.0, order) - 1.0);
+        refinements++;
+        n = nextN;
+        if (rungeEstimate <= input.eps) {
+            converged = true;
+            break;
+        }
+        previous = current;
+    }
+
+    double exact = plan.exactIntegral;
+    double absoluteError = Math.abs(exact - current);
+    double relativeError = Math.abs(exact) <= Lab3Config.ZERO_EPS
+            ? Double.NaN
+            : absoluteError / Math.abs(exact);
+
+    return new IntegrationResult(
+            current,
+            exact,
+            absoluteError,
+            relativeError,
+            previous,
+            rungeEstimate,
+            (plan.effectiveB - plan.effectiveA) / n,
+            n,
+            refinements,
+            order,
+            converged,
+            plan.note);
+}
+\end{lstlisting}
+
+\subsection*{Анализ интервала}
+\begin{lstlisting}[language=Java,caption={Проверка интервала интегрирования}]
+static IntegrationPlan resolvePlan(FunctionDef function, double a, double b) {
+    double left = Math.min(a, b);
+    double right = Math.max(a, b);
+    for (double forbidden : function.forbiddenPoints) {
+        boolean atLeft = Math.abs(forbidden - left) <= Lab3Config.ZERO_EPS;
+        boolean atRight = Math.abs(forbidden - right) <= Lab3Config.ZERO_EPS;
+        boolean inside = forbidden > left + Lab3Config.ZERO_EPS
+                && forbidden < right - Lab3Config.ZERO_EPS;
+
+        if (atLeft || atRight) {
+            throw new IllegalArgumentException("...");
+        }
+
+        if (inside) {
+            if (!function.supportsSymmetricCancellation) {
+                throw new IllegalArgumentException("...");
+            }
+            return resolveBySymmetricCancellation(function, left, right, forbidden);
+        }
+    }
+    return new IntegrationPlan(a, b, a, b, function.exactIntegral(a, b), "...", false);
+}
+\end{lstlisting}
+
+\subsection*{Левые прямоугольники}
+\begin{lstlisting}[language=Java,caption={Фрагмент из \texttt{QuadratureFormulas.java}: формула левых прямоугольников}]
+public static double leftRectangles(FunctionDef function, double a, double b, int n) {
+    double h = (b - a) / n;
+    double sum = 0.0;
+    for (int i = 0; i < n; i++) {
+        double x = a + i * h;
+        sum += function.f.applyAsDouble(x);
+    }
+    return sum * h;
+}
+\end{lstlisting}
+
+\subsection*{Правые прямоугольники}
+\begin{lstlisting}[language=Java,caption={Фрагмент из \texttt{QuadratureFormulas.java}: формула правых прямоугольников}]
+public static double rightRectangles(FunctionDef function, double a, double b, int n) {
+    double h = (b - a) / n;
+    double sum = 0.0;
+    for (int i = 1; i <= n; i++) {
+        double x = a + i * h;
+        sum += function.f.applyAsDouble(x);
+    }
+    return sum * h;
+}
+\end{lstlisting}
+
+\subsection*{Средние прямоугольники}
+\begin{lstlisting}[language=Java,caption={Фрагмент из \texttt{QuadratureFormulas.java}: формула средних прямоугольников}]
+public static double midpointRectangles(FunctionDef function, double a, double b, int n) {
+    double h = (b - a) / n;
+    double sum = 0.0;
+    for (int i = 0; i < n; i++) {
+        double x = a + (i + 0.5) * h;
+        sum += function.f.applyAsDouble(x);
+    }
+    return sum * h;
+}
+\end{lstlisting}
+
+\subsection*{Метод трапеций}
+\begin{lstlisting}[language=Java,caption={Фрагмент из \texttt{QuadratureFormulas.java}: формула трапеций}]
+public static double trapezoid(FunctionDef function, double a, double b, int n) {
+    double h = (b - a) / n;
+    double sum = 0.5 * (
+            function.f.applyAsDouble(a) +
+                    function.f.applyAsDouble(b));
+    for (int i = 1; i < n; i++) {
+        double x = a + i * h;
+        sum += function.f.applyAsDouble(x);
+    }
+    return sum * h;
+}
+\end{lstlisting}
+
+\subsection*{Формула Симпсона}
+\begin{lstlisting}[language=Java,caption={Фрагмент из \texttt{QuadratureFormulas.java}: формула Симпсона}]
+public static double simpson(FunctionDef function, double a, double b, int n) {
+    if (n % 2 != 0) {
+        throw new IllegalArgumentException("...");
+    }
+
+    double h = (b - a) / n;
+    double sum = function.f.applyAsDouble(a) + function.f.applyAsDouble(b);
+    for (int i = 1; i < n; i++) {
+        double x = a + i * h;
+        sum += (i % 2 == 0 ? 2.0 : 4.0) * function.f.applyAsDouble(x);
+    }
+    return sum * h / 3.0;
+}
+\end{lstlisting}
+
+\section*{Результаты выполнения программы}
+Для проверки программной части использовались функция варианта 10, пределы интегрирования $[2;4]$ и точность $\varepsilon = 10^{-3}$. Во всех случаях программа стартует с $n=4$ и уточняет результат по правилу Рунге.
+
+\begin{table}[H]
+    \centering
+    \caption{Результаты работы программы для варианта 10 при $\varepsilon = 10^{-3}$}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{>{\raggedright\arraybackslash}p{5.0cm}ccccc}
+        \toprule
+        Метод & $I_{\text{прибл}}$ & $n$ & Оценка Рунге & Абс. погрешность & Состояние \\
+        \midrule
+        Левые прямоугольники & 25,99948 & 65536 & 0,00052 & 0,00052 & точность достигнута \\
+        Правые прямоугольники & 26,00052 & 65536 & 0,00052 & 0,00052 & точность достигнута \\
+        Средние прямоугольники & 25,99902 & 64 & 0,00098 & 0,00098 & точность достигнута \\
+        Трапеции & 26,00049 & 128 & 0,00049 & 0,00049 & точность достигнута \\
+        Симпсона & 26,00000 & 8 & 0,00000 & 0,00000 & точность достигнута \\
+        \bottomrule
+    \end{tabular}
+    }
+\end{table}
+
+\section*{Ссылка на GitHub}
+\href{https://github.com/Gusarich/itmo-compmath}{https://github.com/Gusarich/itmo-compmath}
+
+Каталог: \texttt{lab3}.
+
+\section*{Пример работы}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.92\textwidth]{screenshot.png}
+    \caption{Пример работы программы}
+\end{figure}
+
+\section*{Вывод}
+В ходе выполнения лабораторной работы я изучил составные квадратурные формулы численного интегрирования и правило Рунге для последовательного уточнения результата.
+
+Для варианта 10 был точно вычислен интеграл, выполнено сравнение нескольких численных методов, определены абсолютные и относительные погрешности, а также реализована программа с графическим интерфейсом для вычисления определенных интегралов с заданной точностью.
+
+\end{document}
