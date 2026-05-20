@@ -1,0 +1,434 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[T2A]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\geometry{margin=2cm}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.35em}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        Федеральное государственное автономное образовательное учреждение\\
+        высшего образования\\
+        <<Национальный исследовательский университет ИТМО>>
+
+        \vspace*{0.28\textheight}
+
+        {\Large \textbf{Отчёт}}\\
+        {\large \textbf{По лабораторной работе №4}}\\
+        {\large по дисциплине <<Вычислительная математика>>}\\
+        {\large \textbf{Вариант: 10}}
+    \end{center}
+
+    \vfill
+
+    \begin{flushright}
+        Студент:\\
+        Седов Даниил Борисович\\
+        Группа Р3216\\
+        Преподаватель:\\
+        Наумова Надежда Александровна
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        г. Санкт-Петербург 2026
+    \end{center}
+\end{titlepage}
+
+\section*{Цель работы}
+Найти функцию, являющуюся наилучшим приближением заданной табличной функции по методу наименьших квадратов.
+
+\section*{Рабочие формулы метода}
+Пусть функция задана таблично точками $(x_i, y_i)$, $i=1,\ldots,n$. Для выбранной аппроксимирующей функции
+\[
+    y = \varphi(x, a_0, a_1, \ldots, a_m)
+\]
+отклонение в узле равно
+\[
+    \varepsilon_i = \varphi(x_i) - y_i.
+\]
+Мера отклонения, минимизируемая в методе наименьших квадратов:
+\[
+    S = \sum_{i=1}^{n}\varepsilon_i^2
+      = \sum_{i=1}^{n}\left(\varphi(x_i)-y_i\right)^2 \rightarrow \min.
+\]
+Среднеквадратичное отклонение:
+\[
+    \delta = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(\varphi(x_i)-y_i\right)^2}.
+\]
+Наилучшим приближением считается функция с минимальным значением $\delta$.
+
+\subsection*{Линейная аппроксимация}
+Для линейной модели
+\[
+    \varphi(x)=ax+b
+\]
+используются суммы
+\[
+S_X=\sum x_i,\quad S_{XX}=\sum x_i^2,\quad S_Y=\sum y_i,\quad S_{XY}=\sum x_i y_i.
+\]
+Коэффициенты находятся из системы
+\[
+\begin{cases}
+aS_{XX}+bS_X=S_{XY},\\
+aS_X+bn=S_Y.
+\end{cases}
+\]
+По правилу Крамера:
+\[
+\Delta=S_{XX}n-S_X^2,\quad
+\Delta_1=S_{XY}n-S_XS_Y,\quad
+\Delta_2=S_{XX}S_Y-S_XS_{XY},
+\]
+\[
+    a=\frac{\Delta_1}{\Delta},\qquad b=\frac{\Delta_2}{\Delta}.
+\]
+
+Коэффициент корреляции Пирсона для линейной зависимости:
+\[
+    r=\frac{\sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})}
+    {\sqrt{\sum_{i=1}^{n}(x_i-\bar{x})^2\sum_{i=1}^{n}(y_i-\bar{y})^2}}.
+\]
+
+\subsection*{Полиномиальная аппроксимация}
+Для полинома степени $m$
+\[
+    \varphi(x)=a_0+a_1x+a_2x^2+\cdots+a_mx^m
+\]
+после приравнивания частных производных $S$ к нулю получается система нормальных уравнений:
+\[
+    \sum_{j=0}^{m}a_j\sum_{i=1}^{n}x_i^{j+k}
+    =
+    \sum_{i=1}^{n}x_i^k y_i,\qquad k=0,\ldots,m.
+\]
+
+\subsection*{Линеаризуемые модели}
+Для программной части также используются функции:
+\[
+\varphi(x)=ae^{bx},\qquad
+\varphi(x)=a\ln x+b,\qquad
+\varphi(x)=ax^b.
+\]
+Они приводятся к линейному виду:
+\[
+\begin{array}{c|c|c}
+\text{Вид функции} & X & Y\\
+\hline
+ax^b & \ln x & \ln y\\
+ae^{bx} & x & \ln y\\
+a\ln x+b & \ln x & y
+\end{array}
+\]
+После решения линейной задачи выполняется обратный переход к исходным коэффициентам.
+
+\subsection*{Коэффициент детерминации}
+В программе достоверность аппроксимации вычисляется как
+\[
+    R^2 = 1-\frac{\sum_{i=1}^{n}(y_i-\varphi_i)^2}
+    {\sum_{i=1}^{n}(y_i-\bar{y})^2}.
+\]
+Если $R^2\ge0{,}95$, точность считается высокой; если $0{,}75\le R^2<0{,}95$ -- удовлетворительной; если $0{,}5\le R^2<0{,}75$ -- слабой; при $R^2<0{,}5$ точность недостаточна.
+
+\section*{Вычислительная часть}
+Для варианта 10 задана функция
+\[
+    y=\frac{18x}{x^4+10},\qquad x\in[0;4],\qquad h=0{,}4.
+\]
+По 11 точкам получаем таблицу:
+
+\begin{table}[H]
+    \centering
+    \caption{Таблица табулирования функции варианта 10}
+    \begin{tabular}{cccccccccccc}
+        \toprule
+        $x_i$ & 0,0 & 0,4 & 0,8 & 1,2 & 1,6 & 2,0 & 2,4 & 2,8 & 3,2 & 3,6 & 4,0 \\
+        \midrule
+        $y_i$ & 0,000 & 0,718 & 1,383 & 1,789 & 1,740 & 1,385 & 1,001 & 0,705 & 0,501 & 0,364 & 0,271 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Для этой таблицы:
+\[
+\begin{aligned}
+n&=11, & S_X&=22, & S_{XX}&=61{,}6,\\
+S_{XXX}&=193{,}6, & S_{XXXX}&=648{,}5248, & S_Y&=9{,}856989,\\
+S_{XY}&=17{,}467906, & S_{X^2Y}&=39{,}045955.
+\end{aligned}
+\]
+
+\subsection*{Линейное приближение}
+Система для $\varphi_1(x)=ax+b$:
+\[
+\begin{cases}
+61{,}6a + 22b = 17{,}467906,\\
+22a + 11b = 9{,}856989.
+\end{cases}
+\]
+Решение:
+\[
+    a=-0{,}127618,\qquad b=1{,}151325.
+\]
+Следовательно,
+\[
+    \varphi_1(x)=-0{,}127618x+1{,}151325.
+\]
+
+\begin{table}[H]
+    \centering
+    \caption{Отклонения линейного приближения}
+    \begin{tabular}{ccccc}
+        \toprule
+        $x_i$ & $y_i$ & $\varphi_1(x_i)$ & $\varepsilon_i$ & $\varepsilon_i^2$\\
+        \midrule
+        0,0 & 0,000 & 1,151 & 1,151 & 1,325\\
+        0,4 & 0,718 & 1,100 & 0,382 & 0,146\\
+        0,8 & 1,383 & 1,049 & -0,334 & 0,112\\
+        1,2 & 1,789 & 0,998 & -0,791 & 0,625\\
+        1,6 & 1,740 & 0,947 & -0,793 & 0,628\\
+        2,0 & 1,385 & 0,896 & -0,489 & 0,239\\
+        2,4 & 1,001 & 0,845 & -0,155 & 0,024\\
+        2,8 & 0,705 & 0,794 & 0,089 & 0,008\\
+        3,2 & 0,501 & 0,743 & 0,241 & 0,058\\
+        3,6 & 0,364 & 0,692 & 0,328 & 0,107\\
+        4,0 & 0,271 & 0,641 & 0,370 & 0,137\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\[
+    S_1=3{,}410424,\qquad
+    \delta_1=\sqrt{\frac{S_1}{11}}=0{,}557.
+\]
+
+\subsection*{Квадратичное приближение}
+Для $\varphi_2(x)=a_0+a_1x+a_2x^2$ получаем систему:
+\[
+\begin{cases}
+11a_0 + 22a_1 + 61{,}6a_2 = 9{,}856989,\\
+22a_0 + 61{,}6a_1 + 193{,}6a_2 = 17{,}467906,\\
+61{,}6a_0 + 193{,}6a_1 + 648{,}5248a_2 = 39{,}045955.
+\end{cases}
+\]
+Решение:
+\[
+    a_0=0{,}368011,\qquad a_1=1{,}177906,\qquad a_2=-0{,}326381.
+\]
+Следовательно,
+\[
+    \varphi_2(x)=0{,}368011+1{,}177906x-0{,}326381x^2.
+\]
+
+\begin{table}[H]
+    \centering
+    \caption{Отклонения квадратичного приближения}
+    \begin{tabular}{ccccc}
+        \toprule
+        $x_i$ & $y_i$ & $\varphi_2(x_i)$ & $\varepsilon_i$ & $\varepsilon_i^2$\\
+        \midrule
+        0,0 & 0,000 & 0,368 & 0,368 & 0,135\\
+        0,4 & 0,718 & 0,787 & 0,069 & 0,005\\
+        0,8 & 1,383 & 1,101 & -0,282 & 0,079\\
+        1,2 & 1,789 & 1,312 & -0,478 & 0,228\\
+        1,6 & 1,740 & 1,417 & -0,323 & 0,104\\
+        2,0 & 1,385 & 1,418 & 0,034 & 0,001\\
+        2,4 & 1,001 & 1,315 & 0,315 & 0,099\\
+        2,8 & 0,705 & 1,107 & 0,402 & 0,162\\
+        3,2 & 0,501 & 0,795 & 0,294 & 0,086\\
+        3,6 & 0,364 & 0,379 & 0,014 & 0,000\\
+        4,0 & 0,271 & -0,142 & -0,413 & 0,171\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\[
+    S_2=1{,}070633,\qquad
+    \delta_2=\sqrt{\frac{S_2}{11}}=0{,}312.
+\]
+Так как $\delta_2<\delta_1$, по вычислительной части лучшим из двух требуемых приближений является квадратичная функция.
+
+\section*{Графики аппроксимирующих функций}
+Для вычислительной части построены графики заданной функции варианта 10, линейного приближения и квадратичного приближения. Интервал $[0;4]$ отображается с небольшим запасом.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/variant10_computational.png}
+    \caption{Заданная функция, линейное и квадратичное приближения}
+\end{figure}
+
+На следующем графике показаны исходные точки и построенные программой эмпирические функции. Интервал отображается с запасом относительно исследуемого диапазона.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/variant10_approximation.png}
+    \caption{Программная аппроксимация данных варианта 10}
+\end{figure}
+
+\section*{Блок-схемы реализованного алгоритма}
+\begin{itemize}
+    \item Линейная аппроксимация:
+    \href{https://mermaid.live/edit\#pako:eNqNVN1uG0UUfpXRXNnqOrbXju2sSpHlbMBKYgd7g6DeZrWpt86KeB1217BLGomEEoQCKkK9AlVc8AIm1CKkjSvxAGjmFXgSzszsj924Um3Jnpnz951vvjnH-OGob2EFPzocffnwwHR9pK3rDoJPV6t3tExPx-Q5mdDvyIS8JDMdP8jOmVEudw9pTW1LZX6_kityQ6bkb_id0KcIQl6T1_RrMiPX9BSMr-D4nFzRp3f33fy9owM7E2TRe8hE__yFAnQH7UN6kZ3n5NmbrZ1drZeH9D-TS8j0QkFB74GEQvbj6DgfRXC_KKKpMTi_MW_yJ5nRM1hdkmsyUXhhL0D_nf-EChLywmgVnaeGYMFiiw2HF5drimqND9XGptE81rGN7iLnfR2fCI_IAE4IwDwjEx3zgO7udjdiFSDNgKIrekZ_QPSUfgMMvaIXCyg9Rkxg2BFEAQv-7qAwOQxi18h3T44NkXsQCgMjGsISmhkWDqqlfqIZzR5rggXY4F5MvIRxvtuYhcUen5MpPYu6XFe3tDrk61uHvpmgg_IOysFyT06yc8-55HwPdD7moY-B1Ptqp22oO903uY0jF_lVOx1hEaKhF7FsgFwmiCl5CWwzoSKQ5gRoPwV1wx3AfYBuBXPsZuiP9Al9AhaQLETdwC1diDh2axA7Fdm47SJVYgJAwGmtGxv15hZ_Sb9AJCSg5-Idva2ZeSIbbXVjgwlGsJhhd5nQyFZemEV5xMni0Pdjv8iaOgapZ8K-SM8r7aj1TrfdMuoff9ATzHFeTqHDRKGi6RtGiFBpYJhfDGKh5pHDD8P0MGSHSbW5Egsl4zfxDO4G5sYlFJ3SbxF7uIBhSq5FMWc85Fn__T3DxJxDvHo2E_INr5oVqIJlfnuyQBfGxvm4OUXOo1qA2QFZep-7fkZwGwKfy9SZuN_SZmxpsafhchjkJk9e3CrdWaKE2NbeTIIZIXm0COlWrpYQ4raqdZqNd6EZBrMh5oCYzAYbB_viYVhHnn04ciK78Mylo6gbUYsSvyW8tjfnAQlbtOGGj3brW03t03h6GJ7fF2JifXaZoMQtd_Zkft63fMsd2o7p2yMn0zd907N8CXWFFzQ5g-8f9Hv2UJlybwdtW55nDqwMZEz5i2BwSO1djfH-5kR5y5SQUhqllAlAJAxJVxKCghJy09kh6iSDo725bGxgCQ9cu48V3x1bEh5CHybb4mOWRMf-gTW0dKzAsm-6n-lYd04g5sh07o9GwzjMHY0HB1h5ZB56sBsfAW_Wum0OXHOYnLqW07fcxmjs-Fip1FZ5Eqwc4wArxbXySrVWKRRrxUq1UJXlioRDrOSKcnGlVl5bK5YKpWKpWimvnkj4K15YXpHLtZpcLa2uytVCuVaqnPwPkwQ95A}{Mermaid Live}
+    \item Квадратичная аппроксимация:
+    \href{https://mermaid.live/edit\#pako:eNp1VOtu40QUfpXR_EpU92Ln0o21LIrSlI2aNpC4sBCnljeeJhaJXWyXTTeqRMvSBRW0CPELaQWIFwhlA1W7zUo8ABq_Ak_CmRnbcdMlidq5nHO-b875zhnjrmsRrOL9gfuk2ze9AGkbuoPg09LKTS3T1jF9SSfhczqh13Sm4042dY2Wlx8grabVq8zuJ3oBVq_CL8D-lF6Czw2sXiA4fEPfwPGMXoUn9JK-huMzMHhx_7G3-uCgb2dGWfQOMtfQEjJl9PdfaMRWCl_tKQAqMDkSx6ztvL-rtVcB9AcAndFXKhq1OxI6Yn8cHa9GHtwu8qhpjOTPzJr-QWdAcQa-V3SichoW6XmEoH_PvkeKxE98-6nY58R-aAaePWrnOvCTkGf3-gFb8TvPfcJN1zjZGLwmsCsPq5Uto9n4aKxjZngfsdDv6vhYGCb3YI2A4490ouOEtVFp1IF51x2kEOL47DKFAbuxMH07hrC-jbFZq9eN7bLWrD0CmOiRQLPThjgdjvnPb2hk2HsZRn4JwXE2IZHy5tF2qo8WGbP_S0hOXGKT27zjrC0SfUmn4WmaarP23kNWSlEARjTNkVEE2RwZ9m2K3GvOEJLdFsVgvuJdCwxFPVLVu81wXq40w1aj_iFvhl_g8GvQ-Gn4LWKiD09AcFP6OvxSyK3rkv19u2sTJ_A5h7rtENMrD3rksWeu-O7gc5IRxYi0Ns85B0lx43uoO_11jkMnCDqOcZiyNlwUQhxikX-12RR3ornC87i9ICJrnCm9hgdBxCnifX4C3-fsmdDkACOaIf1e4EEvwnPe_X_yADdMeXGDJngCfWfD2CzX6hkxTmYMJzwTQ-f_2M-FXGlUNzdb4AqDROhunuL2WodTg_Fy50qOrpS7V0onSbqIzoG2qyD3CkMC9Gs24S7gydPwK8SGCuRjSq_UeLYZNg-bHm5wlIw3kGw0bsiBbw9cJ7IXnstMyOK6Fas8sUtNxogRZ_fBbrle0z4GdhYZBKbhBxZ39T_zgkwLrSInywM298SDLRIQb2g7ZmC7TsYyA9MngYRa2biWM_j-Hn7DS3cJhb_jtE183-yRDEScizSiwSk1djWjsXVHUleQrO_CZ-EzkMsZC01voF_OpXnqpPlrgZEUDeroVRJqshTEUhIgiY4aW29TEZZwz7MtrAbeIZHwEB5hsi0esyA6DvpkSHSswtIyvU91rDvH4HNgOp-47jB289zDXh-r--bAh93hASSNbNhmzzOHyalHHIt4FffQCbAqK8o6j4LVMR5hdVkuyisFRS7li4VcUc7nSwUJH8E5LFbWS6Xc2r1S6V6utJ4vHkv4KYeWV9bzipwrFYpKXlYKJUU5_g_xre64}{Mermaid Live}
+    \item Кубическая аппроксимация:
+    \href{https://mermaid.live/edit\#pako:eNp1VH9v2kYY_iqn-wsUJ8EYQmJ1nRAhqxUSNnC6bpggFy5gDezMdlZSFGlJu2xVWnWa9lelapv2BWg2tihpUmkfYDp_hX2SvXdnGwdagsjdvT-e5-593neE206HYBXv9Z1H7Z7p-khfN2wEn7perOmphoHpazoOvqdjekVvDNxMJ8xocfEu0jW9UmZ-r4In9A29AN9JcEwvIeolgrB39F3wLb2hl3B4Qd_C8Sk4vbzz0F2-u9-zUsM0-giZGbSATBn98zcaslWWr3azbK2ItQLgApsjcmxt-9MdvbEM4D_Rc8D4U0XDRlNCh-zHNvByGMH9wghNZ2R_Yd70D3oTnMDqnNFVOaUO6bqEoP9Of0SKxE8867HY58R-YPquNWzkmvCVkGt1ez5bcZvrPOKuGU42AtcEduleubTZqlU_HxmYOd5BLPXHBj4SjrEdvBFw_JmODRyzbpWqFWDedvoJhCg_MyYwYDcSru_HEN63MTa0SqW1VdRr2gOACS8JNJsNyNPkmP_-joYtazfFyC8gOE7HJBLRPNt2-cEsY_Z_AclxSORym3f0arNEX4OqTpJUa9on91gpRQEY0SRHRhFkc9iyblPkUVOG8NgNUQwWK-41w1DUI1G92wyn5UoyrFcr93lT_AqHP4DeT4LniDVAcAyCm9C3wRMht7ZD9vastkVs3-McKpZNTLfY75KHrrnkOf1vSEoUI9Ta9M05SIIb30Pd6W9THDpG0H2Mw4Re0_GsEKIUs_zLtZqwieYKzqL2goyscSb0Ci4EGScs_RjQjqHv4ZrQ8AAjmiF5X-BBz4MzPgn-4gmumfKiBo3xBPr2emujqFX4-HkFEYATnIrh8yH2UyGXquWNjTqEwlARups-cSPT5NRg1MyZ5NCUnTdlQ5Myb1KacT0EMOewVYZOKDESQOyKDcJzeI1J8B1i84aNSHqpRiOwZfG0yRkIR_EUBDUn5iDswrlE9j2r79hhtMizyBQvzPWoHWK_3WxMNeTHuX62U6xo-hfAtUP6vtny_A4P9b52_VQdLSM7zRPWdsXLdIhP3IFlm77l2KmO6Zse8SVUT0dFv4G_N8EzXuMLUMhc0BbxPLNLUpBxquaQBqdU3dFb1c057V3C070IngZPQVenLDW9hsY6k6YPKU1vC4ykcKKHt5JQjT1BpDkBEguuuvk-uWEJd12rg1XfPSASHsAlTLbFI5bEwH6PDIiBVVh2TPcrAxv2EcTsm_aXjjOIwlznoNvD6p7Z92B3sA-PRtYts-uag_jUJXaHuCXnwPaxKit5mWfB6ggPsZotLOUKhbXC2lp2RVnJZJS8hA-xupjLK0twqCi5VTm_KsvykYQfc2B5qZDLyspavlBYXclDSO7of6Vv_cA}{Mermaid Live}
+    \item Экспоненциальная аппроксимация:
+    \href{https://mermaid.live/edit\#pako:eNqlU9tu20YQ_ZXFPlEobesSSxGROhBkGRHsSIlEA3FFmaDNlU1EIlWSRuUKBhI3dRDkiqJPBfKU5wBKULWpnchAPiDY_YV8SWZ3eZFjv1UERO7MOXM5MzvGu55NsIZ7fe-X3X3LD5G-argIfm290tKVjoHpazphj-mEntGZgbuZOTdaWFhBel3fqHHcW3rKHtJzOqOf6JR-Yif0A2exZ3CesJcIDuf0nD0AAAd-oB_BDCD28saOv7Qy3HeUUQb9iCz0-V9EtpUd_h5lIKdMKRKJlPXGnU29swQ5_6DvIdzfGhp1uio65H-ugZcihsBFjLpuVm_VqutQqYO-nrxCWRE4BsZugRZf5taYQ28g96aBjyQucgAIQfI_6cTAgnCn2RbwQ9NBKyibEoQjgr-mU3YcEWqtlrklO2BP4x5AEHiDdqAZ4iIiEGvCHsLzGGQ6BgFBSVWoBfr-Rv-B_6coSoqAegYy910FLJlUBZFLZm2smmuV-oYY619yUOwkHep8tWlzeqvSADtwQt9yg57nD4i91XG6QsYkXTwliRbMRu2ebtYTxR30A8olQOmc1zuexkWV52XbqDdqlRYE7Dsukenhw_KrHun1nF2HuGGgjFQ0X2hammTPZZSGsRSDPWeP2CPQme8t399j0JYLTv8TQwGpv1-EJOBV441q_T8znonrMpV44ZU8ToGAUBMSe3DGXlwc91yn8cwvinuh8nTU1WZtba0N-lpCXDIaKlzgTq6bERXtJJp3st1EV8kSAW7X9Fa9yiNAVL6N9D1c9Sn7HUHxM2hxSk-1-Lqbci3kfYdU8sLDMsn2yTBw-p4boSR-gW-7dLeF-csblOC280lJUR2iprublY26zvfXJv3QMoPQFtTgZz9U2mgJubK51nZe2G0SEn_guFboeK5iW6EVkFBFbYmCdmbwvGNPuP58VS6TbpMgsPaIAhHT7YvKECU1N3WzuX5pN06v3kI1FUxNu4WKpCPpSkUtLkG8CDJJsgTN9auuPVbxnu_YWAv9A6LiATRh8SMe8yBw5ffJgBhYg0_b8u8b2HCPgDO03J88bxDTfO9gbx9rPasfwOlgCKKRVcfa861BYvWJaxO4qQduiLVcqVwWUbA2xiOsLRSK-cXlfD5XLJUL-XwhC95DMC-XS4sALRQKpeJ1sBeOVPyrSJxbLF3L5wrl5VLpenG5mM0Wj74BCoCuDQ}{Mermaid Live}
+    \item Логарифмическая аппроксимация:
+    \href{https://mermaid.live/edit\#pako:eNqlVOtOE0EUfpXJ_Cpxgd5XNoppSokN2Gq7JGi3bhZ2ChvbXdxdItiQCCLEeI3xl8ZfvkC9VBGkJj6AmX0Fn8QzM3spyj-7yV7O-b5z-c6Z9vGqYxKs4E7Xube6brg-Uuc0G8GvqZYaaqqlYfqODoJDOqAndKTh9sSYG01OziK1qi5WGO4tHdFPgH1Aj4J9-h3uh3QY7NJjsL1AEOAH_QHOET0G4xEABsEBgF5cWnGnZzfWrdTWBLqMDPTzK-ra7OMCWoGEIh_PwvNVa9eX1NY0JHxFP0K0zwraarUltM1utoanQwbHhYyqqpevVsoLUKaFfh-8RGkeOAJGbo7mb_pyn0EvIfuKhncELnQACEHy13SgYU64Xm9y-JZuoVmUTgjcEcLfgRR7IaHSaOjLooPgSdQD6AFPOqQnwVNET-kQgVaDYBeuQ1BpD_Q7pQOJi0VPg4f0C9yfoDApAuoJqMyE062JRAWeS2Stzenzpeoin-kbSAY5goNkouPVJs2pjVIN7MDxXcP2Oo7bI-Zyy2pzGeN00ZQEmjNrlWVVr8aKWzDOTAwUznG9o2mcVXlctsVqrVJqQMCuZRORHl4Mt-yQTsdatYjte6nxKmEnktIEeyyjMPSFGMGzYB-W9ohtJMzgNNgDbZng9BsfCkj99yLEAc8bb1jr_8x4xE_LUOC5V_AYBQJCTYjvwUnw_Oy4xzqNZn5W3DOVJ6Mu1yvz803Q14jFbaXbvJiVxJJpx5IKAudeq6iNapmRISBbRPoRDvkweISg7hH7I6DHSnTQdbER8UmHDWJnXfRNNjyr69ghRqAn0bZuCXeTm3-9RzHudjYuKKyCV3RjqbRYVW9CRSbp-obu-SanenddP9VE08ie4AEbt7PcbhKfuD3LNnzLsVOm4Rse8SXUFChoZgTXh-AxE57tyL-ka8TzjDWSgojJ2oVl8JLqS6peX_hnKY7PXz8pkUtKuoWKhCPuSkINJkG0ASJJPP36wnnnHUt4zbVMrPjuJpFwD5ow2CfusyBw1tdJj2hYgVfTcO9oWLN3gLNh2LccpxfRXGdzbR0rHaPrwdfmBohG5ixjzTV6sdUltkngiG7aPlYyF3M5HgUrfbyFlclMMT9VyGbhkc7JspwvSngbzPnCzJQ8M5Mr5mU5J6cLxdyOhO_zzJkpOZ_N5GYKsnyxWCim0_mdP2ITp6M}{Mermaid Live}
+    \item Степенная аппроксимация:
+    \href{https://mermaid.live/edit\#pako:eNqlVN1u00oQfpXVXqXCbZO0cRoLiqI0FVFLAokrtcSp5dab1iKxg-2KlKgSFChC_ApxhcQFOi-QgwiUFlLpPMDR7iucJznjXf8k0DtiJbF3Zr755pvxDPCuYxKs4HbHub-7b7g-Ulc0G8GnoRbraqqpYfqRDtkzOqTndKzh1syEGc3OLiO1oq6XA79P7JiO6AV8f8I1ZG8QBF3QC_aQjukZe0RP6Q84PqGn7M3VHXd-ubdvpfoz6Boy0D_fUH97B-AFOsfk6JXqrQ21OQ_w7-hnwPmioH6zJaHD4MfW8HwYwf3CiIqql26US2tAykL_nbxFaQ4cOUZm7s3v9M2tQeB7FdnXNXwkHCMLuCFI_54ONcxDbtUaIqCvW2gZpXkt9BQdiscEQTiG8R_piB2HCOV6HQyiKvYiqgvUgX-Q75y9RKDgCIFyQ_YIrmeg2TGoCbJKIt1P9ph-hd8XKGSBEgaJKiKRyFld0VeLlXXe0g-QCRKwk6ShU2STYtV6sdqAEN81bK_tuF1ibjatFpe1Y6cg-QwnNGHfmrADo5mkqwEWR62WN1W9EvfHQldQJnYTxqnuRM37pSeTmq5XquViHSA7lk1Eergx3JJD2m1r1yK276Umq5DQJOeEpQCaSC8OBkI29oo9YU-gHTDGwaSzY2hB0Bf6nfcOOvLrCMWAl41BSPtPRmHMX7GR8OdWEReEACBwQnxcztnr6cmYqDSajmmhp5gnM1GqlVdXg6EwuM6k30sFWjczLTELO7H8zXQr1lVEcYCbZbVeKQUIgHoeLIrPsB5G7CkC8mMocUTPlGhF6GJGxI7Qre0dUTbpeVbHsUOr8JsN3gBhbvDjf_9Csd92NqYS5udcbm8U1yvqFnAxScc3dM83eah3z_VTDTSPbFFUfTvLz03iE7dr2YZvOXbKNHzDI76EGsILyhjD9Td7ztcgjMjvQTeJ5xl7JAWIydSFNDil2oaq19Z-m4mzy6dPSoSSkmqBkTDEVUmoHkgQDYBIEje_tnbZYsAS3nMtEyu-e0Ak3IUijOARDwIQ2Ar7pEs0rMCtabh3NazZRxDTM-w7jtONwlznYG8fK22j48HTQQ9EIyuWseca3fjUJbZJ4GU9sH2sZDOLMkfBygD3sTKbzclzuWw2kyvklhYL2YWchA_hWF6S5_KFwoIs55cKhUI6fyThBzxxZi6_mM0sFHL5_JKck9Np-eh_w_WyYQ}{Mermaid Live}
+\end{itemize}
+
+\section*{Листинг программы}
+Ключевой фрагмент программной реализации МНК из файла \texttt{solver/LeastSquares.java}:
+
+\begin{lstlisting}[language=Java]
+public static AnalysisResult analyze(ApproximationDataset dataset) {
+    List<ApproximationResult> results = new ArrayList<>();
+    results.add(fitLinear(dataset));
+    results.add(fitPolynomial(dataset, ApproximationModel.POLYNOMIAL_2, 2));
+    results.add(fitPolynomial(dataset, ApproximationModel.POLYNOMIAL_3, 3));
+    results.add(fitExponential(dataset));
+    results.add(fitLogarithmic(dataset));
+    results.add(fitPower(dataset));
+    return new AnalysisResult(dataset, results);
+}
+
+private static double[] polynomialCoefficients(
+        ApproximationDataset dataset,
+        int degree) {
+    int size = degree + 1;
+    double[][] matrix = new double[size][size];
+    double[] right = new double[size];
+
+    for (int row = 0; row < size; row++) {
+        for (int col = 0; col < size; col++) {
+            matrix[row][col] = sumPower(dataset.x, row + col);
+        }
+        right[row] = sumPowerTimesY(dataset, row);
+    }
+    return LinearAlgebra.solve(matrix, right);
+}
+
+private static ApproximationResult buildResult(
+        ApproximationDataset dataset,
+        ApproximationModel model,
+        double[] coefficients,
+        String coefficientText,
+        String formula,
+        DoubleUnaryOperator evaluator,
+        double pearsonCorrelation) {
+    double[] approximated = new double[dataset.size()];
+    double[] residuals = new double[dataset.size()];
+    double deviationMeasure = 0.0;
+    for (int i = 0; i < dataset.size(); i++) {
+        double phi = evaluator.applyAsDouble(dataset.x[i]);
+        InputUtils.ensureFinite(phi, model.title + ": phi(x_" + (i + 1) + ")");
+        approximated[i] = phi;
+        residuals[i] = phi - dataset.y[i];
+        deviationMeasure += residuals[i] * residuals[i];
+    }
+
+    double standardDeviation = Math.sqrt(deviationMeasure / dataset.size());
+    double determination = determination(dataset, deviationMeasure);
+    return ApproximationResult.valid(
+            model,
+            formula,
+            coefficientText,
+            coefficients,
+            approximated,
+            residuals,
+            deviationMeasure,
+            standardDeviation,
+            determination,
+            determinationMessage(determination),
+            pearsonCorrelation,
+            "least squares calculation completed",
+            evaluator);
+}
+\end{lstlisting}
+
+В проекте этот код распределен по следующим файлам:
+\begin{itemize}
+    \item \texttt{solver/LeastSquares.java} -- расчет коэффициентов, $S$, $\delta$, $R^2$ и коэффициента Пирсона;
+    \item \texttt{solver/LinearAlgebra.java} -- решение систем нормальных уравнений методом Гаусса с выбором главного элемента;
+    \item \texttt{app/Lab4App.java} -- графический интерфейс и выбор аппроксимаций, отображаемых на графике;
+    \item \texttt{view/GraphPanel.java} -- построение графиков с разбиением по реальным промежуткам между соседними узлами;
+    \item \texttt{io/InputUtils.java} и \texttt{io/DataIO.java} -- ввод с десятичной запятой, проверка количества обычных и уникальных точек, человекочитаемые сообщения об ошибках.
+\end{itemize}
+
+\section*{Результаты выполнения программы}
+\subsection*{Набор 1: данные варианта 10}
+Для данных варианта 10 программа построила линейную, квадратичную, кубическую аппроксимации. Экспоненциальная, логарифмическая и степенная модели корректно отклонены, так как в таблице есть $x=0$ и $y=0$, а эти модели требуют логарифмирования положительных величин.
+
+\begin{table}[H]
+    \centering
+    \caption{Итог программы для варианта 10}
+    \begin{tabular}{lccc}
+        \toprule
+        Модель & $S$ & $\delta$ & $R^2$\\
+        \midrule
+        Линейная & 3,410424 & 0,556811 & 0,077532\\
+        Полином 2-й степени & 1,070633 & 0,311978 & 0,710410\\
+        Полином 3-й степени & 0,088134 & 0,089511 & 0,976161\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+По критерию минимального среднеквадратичного отклонения среди всех доступных программных моделей лучшей стала кубическая функция:
+\[
+\varphi(x)=-0{,}085992+2{,}981306x-1{,}508680x^2+0{,}197050x^3.
+\]
+
+\subsection*{Набор 2: положительные данные из лекционного примера}
+Для набора из \texttt{examples/lecture\_linear\_comma.txt} программа обработала числа с десятичной запятой и рассчитала все шесть моделей. Для линейной функции:
+\[
+\varphi(x)=1{,}4543295810901447x+5{,}29105987275002,
+\]
+\[
+\begin{aligned}
+S&=1{,}34585422444577,\\
+\delta&=0{,}41016067346312135,\\
+R^2&=0{,}9908568909420374,\\
+r&=0{,}9954179478701582.
+\end{aligned}
+\]
+Оценка качества по $R^2$: высокая точность аппроксимации.
+
+\subsection*{Набор 3: некорректные данные}
+Для файла \texttt{examples/invalid\_too\_few.txt} программа не выполняет расчет и выводит человекочитаемое сообщение:
+\[
+\text{<<Таблица } y=f(x) \text{ должна содержать от 8 до 12 точек, сейчас: 2.>>}
+\]
+Для строк с неверными числами сообщение содержит номер строки, имя поля и подсказку использовать число с точкой или запятой.
+Если в таблице есть повторяющиеся пары $(x_i,y_i)$, программа дополнительно проверяет число уникальных точек: 8 введенных строк с двумя дублями не принимаются, а 12 введенных строк с 10 уникальными точками корректны.
+
+\section*{Выводы}
+Метод наименьших квадратов позволяет построить эмпирическую функцию, минимизируя сумму квадратов отклонений. Для вычислительной части варианта 10 квадратичная функция дала меньшее среднеквадратичное отклонение, чем линейная. В программной части реализованы линейная, квадратичная, кубическая, экспоненциальная, логарифмическая и степенная аппроксимации, расчет $S$, $\delta$, $R^2$, коэффициента Пирсона для линейной модели, выбор лучшей функции, проверка уникальности исходных точек и построение графиков.
+
+\end{document}

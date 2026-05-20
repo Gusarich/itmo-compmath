@@ -1,0 +1,27 @@
+flowchart TD
+    START(["Начало"])
+    START --> TITLE["Квадратичная аппроксимация<br/>phi(x) = a0 + a1 · x + a2 · x^2"]
+    TITLE --> INPUT[/"Ввод: x[], y[], n"/]
+    INPUT --> INIT["Подготовка:<br/>degree ← 2,<br/>size ← 3,<br/>matrix[3][3], right[3],<br/>row ← 0"]
+
+    INIT --> CHECK_ROW{"row < size?"}
+    CHECK_ROW -- "Да" --> INIT_COL["col ← 0"]
+    INIT_COL --> CHECK_COL{"col < size?"}
+    CHECK_COL -- "Да" --> FILL_MATRIX["matrix[row][col] ← Σ x_i^(row + col)"]
+    FILL_MATRIX --> NEXT_COL["col ← col + 1"]
+    NEXT_COL --> CHECK_COL
+
+    CHECK_COL -- "Нет" --> FILL_RIGHT["right[row] ← Σ x_i^row · y_i"]
+    FILL_RIGHT --> NEXT_ROW["row ← row + 1"]
+    NEXT_ROW --> CHECK_ROW
+
+    CHECK_ROW -- "Нет" --> SOLVE["Решить систему:<br/>coefficients ← LinearAlgebra.solve(matrix, right)"]
+    SOLVE --> CHECK_SOLVE{"Система решена?"}
+    CHECK_SOLVE -- "Нет" --> ERR_SOLVE[/"Вывод: модель не рассчитана,<br/>система вырождена"/]
+    ERR_SOLVE --> END_FAIL(["Конец"])
+
+    CHECK_SOLVE -- "Да" --> COEFFS["a0 ← coefficients[0]<br/>a1 ← coefficients[1]<br/>a2 ← coefficients[2]"]
+    COEFFS --> METRICS["Для всех точек:<br/>phi_i ← a0 + a1 · x_i + a2 · x_i^2,<br/>epsilon_i ← phi_i - y_i,<br/>S ← Σ epsilon_i^2"]
+    METRICS --> QUALITY["delta_std ← sqrt(S / n)<br/>R^2 ← determination(dataset, S)<br/>сообщение ← determinationMessage(R^2)"]
+    QUALITY --> OUT_OK[/"Вывод: коэффициенты,<br/>phi_i, epsilon_i, S,<br/>delta_std, R^2"/]
+    OUT_OK --> END_OK(["Конец"])
