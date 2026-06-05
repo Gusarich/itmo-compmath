@@ -1,27 +1,27 @@
 flowchart TD
     START(["Начало"])
-    START --> TITLE["Линейная аппроксимация<br/>phi(x) = a · x + b"]
-    TITLE --> INPUT[/"Ввод: x[], y[], n"/]
-    INPUT --> INIT["Подготовка:<br/>sx ← 0, sy ← 0,<br/>sxx ← 0, sxy ← 0,<br/>i ← 0"]
+    START --> TITLE["Линейная аппроксимация<br/>φ(x) = a · x + b"]
+    TITLE --> INPUT[/"Ввод: xᵢ, yᵢ, n"/]
+    INPUT --> INIT["Подготовка:<br/>Sₓ ← 0, Sᵧ ← 0,<br/>Sₓₓ ← 0, Sₓᵧ ← 0,<br/>i ← 1"]
 
-    INIT --> CHECK_I{"i < n?"}
-    CHECK_I -- "Да" --> SUMS["Накопить суммы:<br/>sx ← sx + x_i,<br/>sy ← sy + y_i,<br/>sxx ← sxx + x_i^2,<br/>sxy ← sxy + x_i · y_i"]
+    INIT --> CHECK_I{"i ≤ n?"}
+    CHECK_I -- "Да" --> SUMS["Накопить суммы:<br/>Sₓ ← Sₓ + xᵢ,<br/>Sᵧ ← Sᵧ + yᵢ,<br/>Sₓₓ ← Sₓₓ + xᵢ²,<br/>Sₓᵧ ← Sₓᵧ + xᵢ · yᵢ"]
     SUMS --> NEXT_I["i ← i + 1"]
     NEXT_I --> CHECK_I
 
-    CHECK_I -- "Нет" --> DELTA["delta ← sxx · n - sx^2"]
-    DELTA --> CHECK_DELTA{"|delta| < ZERO_EPS?"}
+    CHECK_I -- "Нет" --> DELTA["Δ ← Sₓₓ · n - Sₓ²"]
+    DELTA --> CHECK_DELTA{"|Δ| < ε₀?"}
     CHECK_DELTA -- "Да" --> ERR_DELTA[/"Вывод: модель не рассчитана,<br/>коэффициенты не определены"/]
     ERR_DELTA --> END_FAIL(["Конец"])
 
-    CHECK_DELTA -- "Нет" --> COEFFS["a ← (sxy · n - sx · sy) / delta<br/>b ← (sxx · sy - sx · sxy) / delta"]
-    COEFFS --> PEARSON_AVG["Вычислить средние:<br/>x_avg ← sx / n<br/>y_avg ← sy / n"]
-    PEARSON_AVG --> PEARSON_SUMS["Для всех точек:<br/>num ← Σ(x_i - x_avg)(y_i - y_avg)<br/>xx ← Σ(x_i - x_avg)^2<br/>yy ← Σ(y_i - y_avg)^2"]
-    PEARSON_SUMS --> PEARSON_R{"sqrt(xx · yy) < ZERO_EPS?"}
+    CHECK_DELTA -- "Нет" --> COEFFS["a ← (Sₓᵧ · n - Sₓ · Sᵧ) / Δ<br/>b ← (Sₓₓ · Sᵧ - Sₓ · Sₓᵧ) / Δ"]
+    COEFFS --> PEARSON_AVG["Вычислить средние:<br/>x̄ ← Sₓ / n<br/>ȳ ← Sᵧ / n"]
+    PEARSON_AVG --> PEARSON_SUMS["Для всех точек:<br/>N ← Σ(xᵢ - x̄)(yᵢ - ȳ)<br/>Qₓ ← Σ(xᵢ - x̄)²<br/>Qᵧ ← Σ(yᵢ - ȳ)²"]
+    PEARSON_SUMS --> PEARSON_R{"√(Qₓ · Qᵧ) < ε₀?"}
     PEARSON_R -- "Да" --> PEARSON_NA["r ← н/д"]
-    PEARSON_R -- "Нет" --> PEARSON_OK["r ← num / sqrt(xx · yy)"]
-    PEARSON_NA --> METRICS["Для всех точек:<br/>phi_i ← a · x_i + b,<br/>epsilon_i ← phi_i - y_i,<br/>S ← Σ epsilon_i^2"]
+    PEARSON_R -- "Нет" --> PEARSON_OK["r ← N / √(Qₓ · Qᵧ)"]
+    PEARSON_NA --> METRICS["Для всех точек:<br/>φᵢ ← a · xᵢ + b,<br/>εᵢ ← φᵢ - yᵢ,<br/>S ← Σ εᵢ²"]
     PEARSON_OK --> METRICS
-    METRICS --> QUALITY["delta_std ← sqrt(S / n)<br/>R^2 ← determination(dataset, S)<br/>сообщение ← determinationMessage(R^2)"]
-    QUALITY --> OUT_OK[/"Вывод: коэффициенты,<br/>phi_i, epsilon_i, S,<br/>delta_std, R^2, r"/]
+    METRICS --> QUALITY["δ ← √(S / n)<br/>R² ← determination(dataset, S)<br/>сообщение ← determinationMessage(R²)"]
+    QUALITY --> OUT_OK[/"Вывод: коэффициенты,<br/>φᵢ, εᵢ, S, δ, R², r"/]
     OUT_OK --> END_OK(["Конец"])

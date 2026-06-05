@@ -1,24 +1,24 @@
 flowchart TD
     START(["Начало"])
-    START --> TITLE["Логарифмическая аппроксимация<br/>phi(x) = a · ln(x) + b"]
-    TITLE --> INPUT[/"Ввод: x[], y[], n"/]
-    INPUT --> INIT_CHECK["i ← 0"]
+    START --> TITLE["Логарифмическая аппроксимация<br/>φ(x) = a · ln(x) + b"]
+    TITLE --> INPUT[/"Ввод: xᵢ, yᵢ, n"/]
+    INPUT --> INIT_CHECK["i ← 1"]
 
-    INIT_CHECK --> CHECK_X{"i < n?"}
-    CHECK_X -- "Да" --> POS_X{"x_i > 0?"}
-    POS_X -- "Нет" --> ERR_X[/"Вывод: модель не рассчитана,<br/>нужны x_i > 0 для ln(x_i)"/]
+    INIT_CHECK --> CHECK_X{"i ≤ n?"}
+    CHECK_X -- "Да" --> POS_X{"xᵢ > 0?"}
+    POS_X -- "Нет" --> ERR_X[/"Вывод: модель не рассчитана,<br/>нужны xᵢ > 0 для ln(xᵢ)"/]
     ERR_X --> END_FAIL(["Конец"])
-    POS_X -- "Да" --> TRANS_X["transformedX[i] ← ln(x_i)"]
+    POS_X -- "Да" --> TRANS_X["tᵢ ← ln(xᵢ)"]
     TRANS_X --> NEXT_I["i ← i + 1"]
     NEXT_I --> CHECK_X
 
-    CHECK_X -- "Нет" --> LINEAR["line ← linearCoefficients(transformedX, y)"]
+    CHECK_X -- "Нет" --> LINEAR["Линейное приближение:<br/>y = a · t + b"]
     LINEAR --> CHECK_LINEAR{"Коэффициенты найдены?"}
     CHECK_LINEAR -- "Нет" --> ERR_LINEAR[/"Вывод: модель не рассчитана,<br/>определитель равен нулю"/]
     ERR_LINEAR --> END_FAIL
 
-    CHECK_LINEAR -- "Да" --> COEFFS["a ← line[0]<br/>b ← line[1]"]
-    COEFFS --> METRICS["Для всех точек:<br/>phi_i ← a · ln(x_i) + b,<br/>epsilon_i ← phi_i - y_i,<br/>S ← Σ epsilon_i^2"]
-    METRICS --> QUALITY["delta_std ← sqrt(S / n)<br/>R^2 ← determination(dataset, S)<br/>сообщение ← determinationMessage(R^2)"]
-    QUALITY --> OUT_OK[/"Вывод: коэффициенты,<br/>phi_i, epsilon_i, S,<br/>delta_std, R^2"/]
+    CHECK_LINEAR -- "Да" --> COEFFS["Получить коэффициенты:<br/>a, b"]
+    COEFFS --> METRICS["Для всех точек:<br/>φᵢ ← a · ln(xᵢ) + b,<br/>εᵢ ← φᵢ - yᵢ,<br/>S ← Σ εᵢ²"]
+    METRICS --> QUALITY["δ ← √(S / n)<br/>R² ← determination(dataset, S)<br/>сообщение ← determinationMessage(R²)"]
+    QUALITY --> OUT_OK[/"Вывод: коэффициенты,<br/>φᵢ, εᵢ, S, δ, R²"/]
     OUT_OK --> END_OK(["Конец"])
