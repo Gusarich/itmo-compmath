@@ -1,0 +1,27 @@
+flowchart TD
+    start(["Начало"])
+    start --> title["newtonFiniteForward<br/>newtonFiniteBackward"]
+    title --> input[/"Ввод: dataset, table, targetX,<br/>направление формулы"/]
+    input --> initn["n ← количество узлов dataset"]
+    initn --> grid{"dataset.uniformGrid?"}
+    grid -- "Нет" --> errgrid[/"Вывод: метод не рассчитан"/]
+    errgrid --> endfail(["Конец"])
+
+    grid -- "Да" --> side{"Формула от левого края?"}
+    side -- "Да" --> forwardinit["t ← (targetX - dataset.x₀) / dataset.step<br/>result ← table.finite⁰₀<br/>multiplier ← 1<br/>order ← 1"]
+    side -- "Нет" --> backwardinit["t ← (targetX - dataset.x<sub>n - 1</sub>) / dataset.step<br/>result ← table.finite⁰<sub>n - 1</sub><br/>multiplier ← 1<br/>order ← 1"]
+
+    forwardinit --> checkf{"order < n?"}
+    checkf -- "Да" --> mulf["multiplier ← multiplier · (t - (order - 1)) / order"]
+    mulf --> addf["result ← result + multiplier · table.finite<sup>order</sup>₀"]
+    addf --> nextf["order ← order + 1"]
+    nextf --> checkf
+    checkf -- "Нет" --> output[/"Вывод: result"/]
+
+    backwardinit --> checkb{"order < n?"}
+    checkb -- "Да" --> mulb["multiplier ← multiplier · (t + (order - 1)) / order"]
+    mulb --> addb["result ← result + multiplier · table.finite<sup>order</sup><sub>n - 1 - order</sub>"]
+    addb --> nextb["order ← order + 1"]
+    nextb --> checkb
+    checkb -- "Нет" --> output
+    output --> endok(["Конец"])

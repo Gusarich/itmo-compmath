@@ -1,0 +1,21 @@
+flowchart TD
+    start(["Начало"])
+    start --> title["evaluateLagrange"]
+    title --> input[/"Ввод: xᵢ, yᵢ, value"/]
+    input --> init["n ← количество узлов x<br/>result ← 0<br/>i ← 0"]
+
+    init --> checki{"i < n?"}
+    checki -- "Нет" --> output[/"Вывод: result"/]
+    output --> endok(["Конец"])
+
+    checki -- "Да" --> basisinit["basis ← 1<br/>j ← 0"]
+    basisinit --> checkj{"j < n?"}
+    checkj -- "Нет" --> add["result ← result + yᵢ · basis"]
+    add --> nexti["i ← i + 1"]
+    nexti --> checki
+
+    checkj -- "Да" --> same{"i = j?"}
+    same -- "Да" --> nextj["j ← j + 1"]
+    same -- "Нет" --> basiscalc["basis ← basis · (value - xⱼ) / (xᵢ - xⱼ)"]
+    basiscalc --> nextj
+    nextj --> checkj

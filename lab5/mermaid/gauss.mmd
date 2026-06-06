@@ -1,0 +1,49 @@
+flowchart TD
+    start(["Начало"])
+    start --> title["gauss<br/>evaluateGauss"]
+    title --> input[/"Ввод: dataset, table, targetX,<br/>method, forward"/]
+    input --> initn["n ← количество узлов dataset"]
+    initn --> grid{"dataset.uniformGrid?"}
+    grid -- "Нет" --> errgrid[/"Вывод: метод не рассчитан"/]
+    errgrid --> endfail(["Конец"])
+
+    grid -- "Да" --> sidecenter{"forward?"}
+    sidecenter -- "Да" --> centerforward["center ← (n - 1) / 2"]
+    sidecenter -- "Нет" --> centerbackward["center ← n / 2"]
+    centerforward --> checkinit["order ← 1"]
+    centerbackward --> checkinit
+    checkinit --> checkk{"order < n?"}
+    checkk -- "Нет" --> initcalc["t ← (targetX - dataset.x<sub>center</sub>) / dataset.step<br/>result ← table.finite⁰<sub>center</sub><br/>order ← 1"]
+    checkk -- "Да" --> idxforward{"forward?"}
+    idxforward -- "Да" --> idxfirst["differenceIndex ← center - order / 2"]
+    idxforward -- "Нет" --> idxsecond["differenceIndex ← center - (order + 1) / 2"]
+    idxfirst --> hasdiff{"0 ≤ differenceIndex<br/>и differenceIndex + order < n?"}
+    idxsecond --> hasdiff
+    hasdiff -- "Нет" --> errdiff[/"Вывод: метод не рассчитан"/]
+    errdiff --> endfail
+    hasdiff -- "Да" --> nextcheck["order ← order + 1"]
+    nextcheck --> checkk
+
+    initcalc --> termloop{"order < n?"}
+    termloop -- "Нет" --> zone{"forward и t ≥ -10⁻¹²<br/>или не forward и t ≤ 10⁻¹²?"}
+    termloop -- "Да" --> idxtermforward{"forward?"}
+    idxtermforward -- "Да" --> idxtermfirst["differenceIndex ← center - order / 2"]
+    idxtermforward -- "Нет" --> idxtermsecond["differenceIndex ← center - (order + 1) / 2"]
+    idxtermfirst --> mulbase["half ← order / 2<br/>multiplier ← 1"]
+    idxtermsecond --> mulbase
+    mulbase --> mulside{"forward?"}
+    mulside -- "Да" --> mulfirst["shift ← -half<br/>to ← (order - 1) / 2"]
+    mulside -- "Нет" --> mulsecond["shift ← -(order - 1) / 2<br/>to ← half"]
+    mulfirst --> mulcheck{"shift ≤ to?"}
+    mulsecond --> mulcheck
+    mulcheck -- "Да" --> mulstep["multiplier ← multiplier · (t + shift)"]
+    mulstep --> nextshift["shift ← shift + 1"]
+    nextshift --> mulcheck
+    mulcheck -- "Нет" --> addterm["result ← result + multiplier · table.finite<sup>order</sup><sub>differenceIndex</sub> / order!"]
+    addterm --> nextterm["order ← order + 1"]
+    nextterm --> termloop
+
+    zone -- "Да" --> outgood[/"Вывод: result, center, t,<br/>условие направления выполнено"/]
+    zone -- "Нет" --> outwarn[/"Вывод: result, center, t,<br/>targetX вне основной зоны формулы"/]
+    outgood --> endok(["Конец"])
+    outwarn --> endok

@@ -1,0 +1,37 @@
+flowchart TD
+    start(["Начало"])
+    start --> title["newtonDivided"]
+    title --> input[/"Ввод: dataset, targetX,<br/>method, backward"/]
+    input --> initorder["n ← количество узлов dataset<br/>i ← 0"]
+    initorder --> ordercheck{"i < n?"}
+    ordercheck -- "Да" --> backcheck{"backward?"}
+    backcheck -- "Нет" --> direct["orderedXᵢ ← dataset.xᵢ<br/>orderedYᵢ ← dataset.yᵢ"]
+    backcheck -- "Да" --> reverse["orderedXᵢ ← dataset.x<sub>n - 1 - i</sub><br/>orderedYᵢ ← dataset.y<sub>n - 1 - i</sub>"]
+    direct --> nextordered["i ← i + 1"]
+    reverse --> nextordered
+    nextordered --> ordercheck
+
+    ordercheck -- "Нет" --> copytitle["i ← 0"]
+    copytitle --> copycheck{"i < n?"}
+    copycheck -- "Да" --> copycoef["coefficientsᵢ ← orderedYᵢ"]
+    copycoef --> nextcopy["i ← i + 1"]
+    nextcopy --> copycheck
+    copycheck -- "Нет" --> coeffinit["order ← 1"]
+
+    coeffinit --> checkorder{"order < n?"}
+    checkorder -- "Да" --> initi["i ← n - 1"]
+    checkorder -- "Нет" --> evaltitle["result ← coefficients<sub>n - 1</sub><br/>i ← n - 2"]
+
+    initi --> checki{"i ≥ order?"}
+    checki -- "Да" --> coeff["coefficientsᵢ ← (coefficientsᵢ - coefficients<sub>i - 1</sub>)<br/>/ (orderedXᵢ - orderedX<sub>i - order</sub>)"]
+    coeff --> deci["i ← i - 1"]
+    deci --> checki
+    checki -- "Нет" --> nextorder["order ← order + 1"]
+    nextorder --> checkorder
+
+    evaltitle --> checkh{"i ≥ 0?"}
+    checkh -- "Да" --> horner["result ← result · (targetX - orderedXᵢ)<br/>+ coefficientsᵢ"]
+    horner --> dech["i ← i - 1"]
+    dech --> checkh
+    checkh -- "Нет" --> output[/"Вывод: result"/]
+    output --> endok(["Конец"])

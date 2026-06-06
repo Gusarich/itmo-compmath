@@ -1,0 +1,10 @@
+# Input for lab 5.
+# Optional target=<x>, then x y pairs. Decimal comma and semicolon separators are accepted.
+target=2.355
+2.10 3.7587
+2.15 4.1861
+2.20 4.9218
+2.25 5.3487
+2.30 5.9275
+2.35 6.4193
+2.40 7.0839

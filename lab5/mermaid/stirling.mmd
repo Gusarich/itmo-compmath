@@ -1,0 +1,50 @@
+flowchart TD
+    start(["Начало"])
+    start --> title["stirling<br/>evaluateStirling"]
+    title --> input[/"Ввод: dataset, table, targetX"/]
+    input --> initn["n ← количество узлов dataset"]
+    initn --> grid{"dataset.uniformGrid?"}
+    grid -- "Нет" --> errgrid[/"Вывод: метод не рассчитан"/]
+    errgrid --> endfail(["Конец"])
+
+    grid -- "Да" --> odd{"n нечетное?"}
+    odd -- "Нет" --> errodd[/"Вывод: метод требует<br/>нечетное число узлов"/]
+    errodd --> endfail
+
+    odd -- "Да" --> center["center ← n / 2"]
+    center --> checkinit["order ← 1"]
+    checkinit --> checkk{"order < n?"}
+    checkk -- "Нет" --> initcalc["t ← (targetX - dataset.x<sub>center</sub>) / dataset.step<br/>result ← table.finite⁰<sub>center</sub><br/>order ← 1"]
+    checkk -- "Да" --> evencheck{"order четное?"}
+    evencheck -- "Да" --> evenidx["index ← center - order / 2"]
+    evencheck -- "Нет" --> oddidx["half ← (order + 1) / 2<br/>index ← center - half"]
+    evenidx --> haseven{"0 ≤ index<br/>и index + order < n?"}
+    oddidx --> hasodd{"0 ≤ index и index + order < n?<br/>0 ≤ index + 1 и index + 1 + order < n?"}
+    haseven -- "Нет" --> errdiff[/"Вывод: метод не рассчитан"/]
+    hasodd -- "Нет" --> errdiff
+    errdiff --> endfail
+    haseven -- "Да" --> nextcheck["order ← order + 1"]
+    hasodd -- "Да" --> nextcheck
+    nextcheck --> checkk
+
+    initcalc --> termloop{"order < n?"}
+    termloop -- "Нет" --> zone{"|t| ≤ 0.25 + 10⁻¹²?"}
+    termloop -- "Да" --> termeven{"order четное?"}
+    termeven -- "Да" --> evenpart["half ← order / 2<br/>multiplier ← t²<br/>shift ← 1"]
+    termeven -- "Нет" --> oddpart["half ← (order + 1) / 2<br/>multiplier ← t<br/>shift ← 1"]
+    evenpart --> mulcheck{"shift < half?"}
+    oddpart --> mulcheck
+    mulcheck -- "Да" --> mulstep["multiplier ← multiplier · (t² - shift²)"]
+    mulstep --> nextshift["shift ← shift + 1"]
+    nextshift --> mulcheck
+    mulcheck -- "Нет" --> addchoice{"order четное?"}
+    addchoice -- "Да" --> addeven["result ← result + multiplier · table.finite<sup>order</sup><sub>center - order / 2</sub> / order!"]
+    addchoice -- "Нет" --> addodd["result ← result + multiplier · 0.5 · (table.finite<sup>order</sup><sub>center - half</sub><br/>+ table.finite<sup>order</sup><sub>center - half + 1</sub>) / order!"]
+    addeven --> nextterm["order ← order + 1"]
+    addodd --> nextterm
+    nextterm --> termloop
+
+    zone -- "Да" --> outgood[/"Вывод: result, center, t,<br/>условие применения выполнено"/]
+    zone -- "Нет" --> outwarn[/"Вывод: result, center, t,<br/>targetX вне рекомендуемой зоны"/]
+    outgood --> endok(["Конец"])
+    outwarn --> endok

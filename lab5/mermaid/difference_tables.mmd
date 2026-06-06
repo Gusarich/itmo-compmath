@@ -1,0 +1,26 @@
+flowchart TD
+    start(["Начало"])
+    start --> title["buildDifferenceTable"]
+    title --> input[/"Ввод: dataset"/]
+    input --> initn["n ← количество узлов dataset"]
+    initn --> initrows["i ← 0"]
+
+    initrows --> checki{"i < n?"}
+    checki -- "Да" --> baserow["finite⁰ᵢ ← dataset.yᵢ<br/>divided⁰ᵢ ← dataset.yᵢ"]
+    baserow --> nexti["i ← i + 1"]
+    nexti --> checki
+
+    checki -- "Нет" --> initorder["order ← 1"]
+    initorder --> checkorder{"order < n?"}
+    checkorder -- "Нет" --> output[/"Вывод: DifferenceTable<br/>с finite и divided"/]
+    output --> endok(["Конец"])
+
+    checkorder -- "Да" --> initi["i ← 0"]
+    initi --> checkinner{"i < n - order?"}
+    checkinner -- "Нет" --> nextorder["order ← order + 1"]
+    nextorder --> checkorder
+
+    checkinner -- "Да" --> finitecalc["finite<sup>order</sup><sub>i</sub> ← finite<sup>order - 1</sup><sub>i + 1</sub><br/>- finite<sup>order - 1</sup><sub>i</sub>"]
+    finitecalc --> dividedcalc["divided<sup>order</sup><sub>i</sub> ← (divided<sup>order - 1</sup><sub>i + 1</sub><br/>- divided<sup>order - 1</sup><sub>i</sub>) / (dataset.x<sub>i + order</sub> - dataset.xᵢ)"]
+    dividedcalc --> nextinner["i ← i + 1"]
+    nextinner --> checkinner

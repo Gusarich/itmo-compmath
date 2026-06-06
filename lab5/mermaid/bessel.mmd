@@ -1,0 +1,55 @@
+flowchart TD
+    start(["Начало"])
+    start --> title["bessel<br/>evaluateBessel"]
+    title --> input[/"Ввод: dataset, table, targetX"/]
+    input --> initn["n ← количество узлов dataset"]
+    initn --> grid{"dataset.uniformGrid?"}
+    grid -- "Нет" --> errgrid[/"Вывод: метод не рассчитан"/]
+    errgrid --> endfail(["Конец"])
+
+    grid -- "Да" --> mincheck{"n ≥ 4?"}
+    mincheck -- "Нет" --> errmin[/"Вывод: требуется<br/>не менее четырех узлов"/]
+    errmin --> endfail
+    mincheck -- "Да" --> evencheck{"n четное?"}
+    evencheck -- "Нет" --> erreven[/"Вывод: метод требует<br/>четное число узлов"/]
+    erreven --> endfail
+
+    evencheck -- "Да" --> centerpair["left ← n / 2 - 1<br/>Центральная пара: dataset.x<sub>left</sub><br/>и dataset.x<sub>left + 1</sub>"]
+    centerpair --> firstdiff{"0 ≤ left<br/>и left + 1 < n?"}
+    firstdiff -- "Нет" --> errdiff[/"Вывод: метод не рассчитан"/]
+    firstdiff -- "Да" --> checkinit["order ← 2"]
+    checkinit --> checkk{"order < n?"}
+    checkk -- "Нет" --> initcalc["t ← (targetX - dataset.x<sub>left</sub>) / dataset.step<br/>result ← 0.5 · (table.finite⁰<sub>left</sub> + table.finite⁰<sub>left + 1</sub>)<br/>result ← result + (t - 0.5) · table.finite¹<sub>left</sub><br/>order ← 2"]
+    checkk -- "Да" --> parity{"order четное?"}
+    parity -- "Да" --> evenidx["half ← order / 2<br/>index ← left - half"]
+    parity -- "Нет" --> oddidx["half ← (order - 1) / 2<br/>index ← left - half"]
+    evenidx --> haseven{"0 ≤ index и index + order < n?<br/>0 ≤ index + 1 и index + 1 + order < n?"}
+    oddidx --> hasodd{"0 ≤ index<br/>и index + order < n?"}
+    haseven -- "Нет" --> errdiff
+    hasodd -- "Нет" --> errdiff
+    errdiff --> endfail
+    haseven -- "Да" --> nextcheck["order ← order + 1"]
+    hasodd -- "Да" --> nextcheck
+    nextcheck --> checkk
+
+    initcalc --> termloop{"order < n?"}
+    termloop -- "Нет" --> zone{"0.25 - 10⁻¹² ≤ t<br/>и t ≤ 0.75 + 10⁻¹²?"}
+    termloop -- "Да" --> mulinit["multiplier ← t · (t - 1)<br/>pairs ← order / 2 - 1<br/>shift ← 1"]
+    mulinit --> mulcheck{"shift ≤ pairs?"}
+    mulcheck -- "Да" --> mulstep["multiplier ← multiplier · (t + shift) · (t - 1 - shift)"]
+    mulstep --> nextshift["shift ← shift + 1"]
+    nextshift --> mulcheck
+    mulcheck -- "Нет" --> oddmult{"order нечетное?"}
+    oddmult -- "Да" --> halfmul["multiplier ← multiplier · (t - 0.5)"]
+    oddmult -- "Нет" --> diffchoice{"order четное?"}
+    halfmul --> diffchoice
+    diffchoice -- "Да" --> diffeven["half ← order / 2<br/>result ← result + multiplier · 0.5 · (table.finite<sup>order</sup><sub>left - half</sub><br/>+ table.finite<sup>order</sup><sub>left - half + 1</sub>) / order!"]
+    diffchoice -- "Нет" --> diffodd["half ← (order - 1) / 2<br/>result ← result + multiplier · table.finite<sup>order</sup><sub>left - half</sub> / order!"]
+    diffeven --> nextterm["order ← order + 1"]
+    diffodd --> nextterm
+    nextterm --> termloop
+
+    zone -- "Да" --> outgood[/"Вывод: result, t,<br/>условие применения выполнено"/]
+    zone -- "Нет" --> outwarn[/"Вывод: result, t,<br/>targetX вне рекомендуемой зоны"/]
+    outgood --> endok(["Конец"])
+    outwarn --> endok

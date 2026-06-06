@@ -1,0 +1,399 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[russian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Menlo}
+
+\geometry{margin=2cm}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.35em}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        Федеральное государственное автономное образовательное учреждение\\
+        высшего образования\\
+        <<Национальный исследовательский университет ИТМО>>
+
+        \vspace*{0.28\textheight}
+
+        {\Large \textbf{Отчёт}}\\
+        {\large \textbf{По лабораторной работе №5}}\\
+        {\large по дисциплине <<Вычислительная математика>>}\\
+        {\large \textbf{Вариант: 10}}
+    \end{center}
+
+    \vfill
+
+    \begin{flushright}
+        Студент:\\
+        Седов Даниил Борисович\\
+        Группа Р3216\\
+        Преподаватель:\\
+        Наумова Надежда Александровна
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        г. Санкт-Петербург 2026
+    \end{center}
+\end{titlepage}
+
+\section*{Цель работы}
+Решить задачу интерполяции функции, заданной таблично, и найти приближенные значения функции в точках, не совпадающих с узлами интерполяции.
+
+\section*{Рабочие формулы}
+Пусть функция задана таблицей $(x_i,y_i)$, $i=0,\ldots,n$. Интерполяционный многочлен проходит через все узлы:
+\[
+    P_n(x_i)=y_i.
+\]
+
+\subsection*{Многочлен Лагранжа}
+\[
+    P_n(x)=\sum_{i=0}^{n}y_i L_i(x),\qquad
+    L_i(x)=\prod_{\substack{j=0\\j\ne i}}^{n}\frac{x-x_j}{x_i-x_j}.
+\]
+
+\subsection*{Разделенные разности и формулы Ньютона}
+Разделенные разности задаются рекуррентно:
+\[
+    f[x_i]=y_i,\qquad
+    f[x_i,\ldots,x_{i+k}]
+    =
+    \frac{f[x_{i+1},\ldots,x_{i+k}]-f[x_i,\ldots,x_{i+k-1}]}
+    {x_{i+k}-x_i}.
+\]
+Первая формула Ньютона строится от левого края таблицы:
+\[
+    P_n(x)=f[x_0]+(x-x_0)f[x_0,x_1]+\cdots+
+    \prod_{j=0}^{n-1}(x-x_j)f[x_0,\ldots,x_n].
+\]
+Вторая формула использует тот же принцип, но порядок узлов берется от правого края.
+
+\subsection*{Конечные разности и формулы Ньютона}
+Для равноотстоящих узлов $x_i=x_0+ih$, $t=\frac{x-x_0}{h}$:
+\[
+    P_n(x)=y_0+t\Delta y_0+\frac{t(t-1)}{2!}\Delta^2y_0+
+    \cdots+\frac{t(t-1)\cdots(t-n+1)}{n!}\Delta^ny_0.
+\]
+Вторая формула Ньютона от конца таблицы при $t=\frac{x-x_n}{h}$:
+\[
+    P_n(x)=y_n+t\Delta y_{n-1}
+    +\frac{t(t+1)}{2!}\Delta^2y_{n-2}
+    +\cdots+
+    \frac{t(t+1)\cdots(t+n-1)}{n!}\Delta^ny_0.
+\]
+
+\subsection*{Формулы Гаусса}
+Для центральных формул используется центральный узел таблицы $x_0$ и $t=\frac{x-x_0}{h}$.
+Первая формула Гаусса:
+\[
+\begin{aligned}
+P_n(x)=&y_0+t\Delta y_0+
+\frac{t(t-1)}{2!}\Delta^2y_{-1}
++\frac{t(t-1)(t+1)}{3!}\Delta^3y_{-1}\\
+&+\frac{t(t-1)(t+1)(t-2)}{4!}\Delta^4y_{-2}+\cdots .
+\end{aligned}
+\]
+Вторая формула Гаусса применяется симметрично в другую сторону:
+\[
+\begin{aligned}
+P_n(x)=&y_0+t\Delta y_{-1}+
+\frac{t(t+1)}{2!}\Delta^2y_{-1}
++\frac{t(t+1)(t-1)}{3!}\Delta^3y_{-2}+\cdots .
+\end{aligned}
+\]
+
+\subsection*{Формулы Стирлинга и Бесселя}
+Формула Стирлинга используется около центрального узла и фактически усредняет две формулы Гаусса:
+\[
+    P_{\text{St}}(x)=\frac{P_{\text{Gauss 1}}(x)+P_{\text{Gauss 2}}(x)}{2}.
+\]
+Наиболее удобная область применения: $|t|\le 0{,}25$.
+
+Формула Бесселя строится около середины между двумя центральными узлами:
+\[
+    t=\frac{x-x_0}{h},\qquad 0{,}25\le t\le 0{,}75.
+\]
+В программе она реализована напрямую по формуле из лекции: через среднее двух центральных значений, множитель $t-\frac{1}{2}$, конечные разности около центральной пары и средние четных разностей.
+
+\section*{Вычислительная часть}
+Для варианта 10 задана таблица:
+\begin{table}[H]
+    \centering
+    \caption{Исходные данные варианта 10}
+    \begin{tabular}{cccccccc}
+        \toprule
+        $x_i$ & 2,10 & 2,15 & 2,20 & 2,25 & 2,30 & 2,35 & 2,40\\
+        \midrule
+        $y_i$ & 3,7587 & 4,1861 & 4,9218 & 5,3487 & 5,9275 & 6,4193 & 7,0839\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+Шаг равномерной сетки $h=0{,}05$. Требуется найти значения при
+\[
+    X_1=2{,}355,\qquad X_2=2{,}254.
+\]
+
+\subsection*{Таблица конечных разностей}
+\begin{table}[H]
+    \centering
+    \caption{Конечные разности}
+    \small
+    \begin{tabular}{c|rrrrrrr}
+        \toprule
+        $x_i$ & $y_i$ & $\Delta y_i$ & $\Delta^2 y_i$ & $\Delta^3 y_i$ & $\Delta^4 y_i$ & $\Delta^5 y_i$ & $\Delta^6 y_i$\\
+        \midrule
+        2,10 & 3,758700 & 0,427400 & 0,308300 & -0,617100 & 1,077800 & -1,777400 & 2,975700\\
+        2,15 & 4,186100 & 0,735700 & -0,308800 & 0,460700 & -0,699600 & 1,198300 & \\
+        2,20 & 4,921800 & 0,426900 & 0,151900 & -0,238900 & 0,498700 & & \\
+        2,25 & 5,348700 & 0,578800 & -0,087000 & 0,259800 & & & \\
+        2,30 & 5,927500 & 0,491800 & 0,172800 & & & & \\
+        2,35 & 6,419300 & 0,664600 & & & & & \\
+        2,40 & 7,083900 & & & & & & \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Значение в точке $X_1=2{,}355$}
+Точка $X_1$ находится ближе к правому краю таблицы, поэтому для формулы Ньютона выбирается вторая формула:
+\[
+    t=\frac{2{,}355-2{,}40}{0{,}05}=-0{,}9.
+\]
+\[
+\begin{aligned}
+P(2{,}355)=&7{,}0839
+-0{,}9\cdot0{,}6646
+-0{,}045\cdot0{,}1728
+-0{,}0165\cdot0{,}2598\\
+&-0{,}0086625\cdot0{,}4987
+-0{,}00537075\cdot1{,}1983
+-0{,}0036700125\cdot2{,}9757\\
+=&6{,}4520206853.
+\end{aligned}
+\]
+По многочлену Лагранжа для той же точки:
+\[
+    P_L(2{,}355)=6{,}4520206853.
+\]
+
+\subsection*{Значение в точке $X_2=2{,}254$}
+Для $X_2$ ближайший центральный узел $x_0=2{,}25$, причем $X_2>x_0$, поэтому выбирается первая формула Гаусса:
+\[
+    t=\frac{2{,}254-2{,}25}{0{,}05}=0{,}08.
+\]
+\[
+\begin{aligned}
+P(2{,}254)=&5{,}3487
++0{,}08\cdot0{,}5788
+-0{,}0368\cdot0{,}1519
+-0{,}013248\cdot(-0{,}2389)\\
+&+0{,}00635904\cdot(-0{,}6996)
++0{,}00264536064\cdot1{,}1983
+-0{,}0012874088448\cdot2{,}9757\\
+=&5{,}3874692360.
+\end{aligned}
+\]
+По многочлену Лагранжа:
+\[
+    P_L(2{,}254)=5{,}3874692360.
+\]
+
+\section*{Графики интерполяционных многочленов}
+На графиках отображаются узлы таблицы, аргумент интерполяции и все реализованные программой методы, применимые к текущему набору данных: Лагранж, две формы Ньютона с разделенными разностями, две формы Ньютона с конечными разностями, две формулы Гаусса, Стирлинг и Бессель.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/variant10_x1_all_methods.png}
+    \caption{Все реализованные методы для $X_1=2{,}355$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/variant10_x2_all_methods.png}
+    \caption{Все реализованные методы для $X_2=2{,}254$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/generated_function_all_methods.png}
+    \caption{Программный ввод по функции: исходная функция, узлы и все методы}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/odd_stirling.png}
+    \caption{Отдельная проверка формулы Стирлинга на нечетном числе узлов}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/even_bessel.png}
+    \caption{Отдельная проверка формулы Бесселя на четном числе узлов}
+\end{figure}
+
+\section*{Блок-схемы реализованного алгоритма}
+Блок-схемы сохранены как изображения и приведены на рисунках ниже.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/difference_tables.png}
+    \caption{Блок-схема построения таблиц разностей}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/lagrange.png}
+    \caption{Блок-схема метода Лагранжа}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/newton_divided.png}
+    \caption{Блок-схема метода Ньютона с разделенными разностями}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/newton_finite.png}
+    \caption{Блок-схема метода Ньютона с конечными разностями}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/gauss.png}
+    \caption{Блок-схема метода Гаусса}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/stirling.png}
+    \caption{Блок-схема метода Стирлинга}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.82\textheight,keepaspectratio]{report_assets/bessel.png}
+    \caption{Блок-схема метода Бесселя}
+\end{figure}
+
+\section*{Листинг программы}
+Ключевой фрагмент реализации находится в файле \texttt{solver/Interpolation.java}. Метод \texttt{analyze} строит обе таблицы разностей и запускает все реализованные способы интерполяции:
+
+\begin{lstlisting}[language=Java]
+public static AnalysisResult analyze(InterpolationDataset dataset, double targetX) {
+    DifferenceTable table = buildDifferenceTable(dataset);
+    List<InterpolationResult> results = new ArrayList<>();
+
+    results.add(lagrange(dataset, targetX));
+    results.add(newtonDivided(dataset, targetX, NEWTON_DIVIDED_FORWARD, false));
+    results.add(newtonDivided(dataset, targetX, NEWTON_DIVIDED_BACKWARD, true));
+
+    if (dataset.uniformGrid) {
+        results.add(newtonFiniteForward(dataset, table, targetX));
+        results.add(newtonFiniteBackward(dataset, table, targetX));
+        results.add(gauss(dataset, table, targetX, GAUSS_FORWARD, true));
+        results.add(gauss(dataset, table, targetX, GAUSS_BACKWARD, false));
+        results.add(stirling(dataset, table, targetX));
+        results.add(bessel(dataset, table, targetX));
+    }
+    return new AnalysisResult(dataset, targetX, table, results);
+}
+\end{lstlisting}
+
+В проекте код распределен по следующим файлам:
+\begin{itemize}
+    \item \texttt{model/InterpolationDataset.java} -- хранение таблицы, сортировка узлов, проверка уникальности $x_i$, определение равномерности сетки;
+    \item \texttt{solver/Interpolation.java} -- Лагранж, Ньютон, Гаусс, Стирлинг, Бессель, таблицы конечных и разделенных разностей;
+    \item \texttt{io/DataIO.java} -- ввод из файла с \texttt{target=<x>} и парами \texttt{x y};
+    \item \texttt{app/Lab5App.java} -- графический интерфейс, ручной ввод, загрузка файла, табулирование выбранной функции;
+    \item \texttt{view/GraphPanel.java} -- построение графиков исходной функции, узлов и всех доступных интерполяционных многочленов.
+\end{itemize}
+
+\section*{Результаты выполнения программы}
+Программа поддерживает все три требуемых способа ввода:
+\begin{itemize}
+    \item ручной ввод таблицы $(x_i,y_i)$ в графическом интерфейсе;
+    \item загрузка выбранного файла с исходными данными;
+    \item табулирование выбранной функции на заданном интервале с заданным числом узлов.
+\end{itemize}
+
+\subsection*{Набор 1: данные варианта 10}
+\begin{table}[H]
+    \centering
+    \caption{Сравнение методов для $X_1$ и $X_2$}
+    \begin{tabular}{lcc}
+        \toprule
+        Метод & $P(2{,}355)$ & $P(2{,}254)$\\
+        \midrule
+        Лагранж & 6,4520206853 & 5,3874692360\\
+        Ньютон, разделенные разности 1 & 6,4520206853 & 5,3874692360\\
+        Ньютон, разделенные разности 2 & 6,4520206853 & 5,3874692360\\
+        Ньютон, конечные разности 1 & 6,4520206853 & 5,3874692360\\
+        Ньютон, конечные разности 2 & 6,4520206853 & 5,3874692360\\
+        Гаусс 1 & 6,4520206853 & 5,3874692360\\
+        Гаусс 2 & 6,4520206853 & 5,3874692360\\
+        Стирлинг & 6,4520206853 & 5,3874692360\\
+        Бессель & н/д & н/д\\
+        \bottomrule
+    \end{tabular}
+\end{table}
+Для варианта 10 задано семь узлов. Формула Бесселя по лекции строится по четному числу узлов, поэтому для этого набора она не применяется и проверяется отдельно на четной равноотстоящей таблице.
+
+\subsection*{Набор 2: неравномерная сетка}
+Для файла \texttt{examples/non\_uniform.txt} программа строит многочлен Лагранжа и обе формы Ньютона с разделенными разностями. Методы, требующие равноотстоящие узлы, не запускаются и выводят сообщение:
+\begin{quote}
+    <<Метод требует равноотстоящие узлы.>>
+\end{quote}
+
+\subsection*{Набор 3: некорректные данные}
+Для файла \texttt{examples/invalid\_too\_few.txt} программа прекращает расчет:
+\begin{quote}
+    <<Таблица $y=f(x)$ должна содержать от 3 до 40 узлов, сейчас: 2.>>
+\end{quote}
+Для файла \texttt{examples/invalid\_duplicate\_x.txt} проверка завершается сообщением:
+\begin{quote}
+    <<Значения $x$ должны быть попарно различны. Повтор: $x=1{,}0$.>>
+\end{quote}
+
+\section*{Ссылка на GitHub}
+\href{https://github.com/Gusarich/itmo-compmath}{https://github.com/Gusarich/itmo-compmath}
+
+Каталог: \texttt{lab5}.
+
+\section*{Пример работы}
+На рисунке показан пример работы программы для данных варианта 10. В окне результата выводятся значения всех реализованных методов, а на графике отображаются исходные узлы, аргумент интерполяции и интерполяционные многочлены.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/program_example.png}
+    \caption{Пример окна программы с результатами для данных варианта 10}
+\end{figure}
+
+\section*{Выводы}
+В ходе работы были реализованы и проверены основные способы интерполяции табличной функции: многочлен Лагранжа, формулы Ньютона с разделенными и конечными разностями, формулы Гаусса, а также обязательные по требованию преподавателя методы Стирлинга и Бесселя. Программа строит таблицы конечных и разделенных разностей, принимает данные вручную, из файла и через табулирование функции, сравнивает результаты методов и отображает графики всех реализованных интерполяционных многочленов.
+
+\end{document}
