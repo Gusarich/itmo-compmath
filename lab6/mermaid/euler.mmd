@@ -1,0 +1,25 @@
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["euler<br/>integrateEuler"]
+    title --> input[/"Ввод: input, x, exact"/]
+    input --> init["y₀ ← input.y₀<br/>i ← 0"]
+
+    init --> loop{"i < input.steps?"}
+    loop -- "Нет" --> runge["runge ← maxRungeError(input, EULER, y)"]
+    runge --> exactinit["exactError ← 0<br/>j ← 0"]
+    exactinit --> exactloop{"j ≤ input.steps?"}
+    exactloop -- "Да" --> exactvalue["errorⱼ ← |exactⱼ - yⱼ|"]
+    exactvalue --> exactmax["exactError ← max(exactError, errorⱼ)"]
+    exactmax --> exactnext["j ← j + 1"]
+    exactnext --> exactloop
+    exactloop -- "Нет" --> output[/"Вывод: MethodResult.valid"/]
+    output --> endok(["Конец"])
+
+    loop -- "Да" --> step["step ← xᵢ₊₁ - xᵢ"]
+    step --> formula["yᵢ₊₁ ← yᵢ + step · input.function.f(xᵢ, yᵢ)"]
+    formula --> finite{"yᵢ₊₁ конечно?"}
+    finite -- "Нет" --> error[/"Вывод: метод вышел<br/>за область конечных чисел"/]
+    error --> endfail(["Конец"])
+    finite -- "Да" --> next["i ← i + 1"]
+    next --> loop

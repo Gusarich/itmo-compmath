@@ -1,0 +1,26 @@
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["analyze"]
+    title --> input[/"Ввод: input"/]
+
+    input --> gridinit["i ← 0"]
+    gridinit --> gridloop{"i ≤ input.steps?"}
+    gridloop -- "Да" --> gridvalue["xᵢ ← input.x₀ + i · input.h"]
+    gridvalue --> gridnext["i ← i + 1"]
+    gridnext --> gridloop
+
+    gridloop -- "Нет" --> exactinit["i ← 0"]
+    exactinit --> exactloop{"i ≤ input.steps?"}
+    exactloop -- "Да" --> exactvalue["exactᵢ ← input.function.exact(xᵢ, input.x₀, input.y₀)"]
+    exactvalue --> exactnext["i ← i + 1"]
+    exactnext --> exactloop
+
+    exactloop -- "Нет" --> results["results ← ∅"]
+    results --> euler["results ← results + euler(input, x, exact)"]
+    euler --> improved["results ← results + improvedEuler(input, x, exact)"]
+    improved --> rk4["results ← results + rungeKutta4(input, x, exact)"]
+    rk4 --> adams["results ← results + adams(input, x, exact)"]
+    adams --> milne["results ← results + milne(input, x, exact)"]
+    milne --> output[/"Вывод: AnalysisResult(input, x, exact, results)"/]
+    output --> endok(["Конец"])

@@ -1,0 +1,50 @@
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 22}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["adams<br/>integrateAdams"]
+    title --> input[/"Ввод: input, x, exact"/]
+    input --> stepscheck{"input.steps < 4?"}
+    stepscheck -- "Да" --> invalid[/"Вывод: MethodResult.invalid"/]
+    invalid --> endinvalid(["Конец"])
+    stepscheck -- "Нет" --> init["y₀ ← input.y₀<br/>seedCount ← min(3, input.steps)<br/>i ← 0"]
+
+    init --> seedloop{"i < seedCount?"}
+    seedloop -- "Да" --> seedstep["h ← xᵢ₊₁ - xᵢ"]
+    seedstep --> seedk1["k₁ ← h · input.function.f(xᵢ, yᵢ)"]
+    seedk1 --> seedk2["k₂ ← h · input.function.f(xᵢ + h / 2,<br/>yᵢ + k₁ / 2)"]
+    seedk2 --> seedk3["k₃ ← h · input.function.f(xᵢ + h / 2,<br/>yᵢ + k₂ / 2)"]
+    seedk3 --> seedk4["k₄ ← h · input.function.f(xᵢ + h,<br/>yᵢ + k₃)"]
+    seedk4 --> seedassign["yᵢ₊₁ ← yᵢ + (k₁ + 2 · k₂ + 2 · k₃ + k₄) / 6"]
+    seedassign --> seedfinite{"yᵢ₊₁ конечно?"}
+    seedfinite -- "Нет" --> error[/"Вывод: метод вышел<br/>за область конечных чисел"/]
+    error --> endfail(["Конец"])
+    seedfinite -- "Да" --> seednext["i ← i + 1"]
+    seednext --> seedloop
+
+    seedloop -- "Нет" --> maininit["i ← 3"]
+    maininit --> loop{"i < input.steps?"}
+    loop -- "Нет" --> exactinit["exactError ← 0<br/>j ← 0"]
+    exactinit --> exactloop{"j ≤ input.steps?"}
+    exactloop -- "Да" --> exactvalue["errorⱼ ← |exactⱼ - yⱼ|"]
+    exactvalue --> exactmax["exactError ← max(exactError, errorⱼ)"]
+    exactmax --> exactnext["j ← j + 1"]
+    exactnext --> exactloop
+    exactloop -- "Нет" --> output[/"Вывод: MethodResult.valid"/]
+    output --> endok(["Конец"])
+
+    loop -- "Да" --> fvalues["h ← xᵢ₊₁ - xᵢ<br/>f₀ ← input.function.f(xᵢ, yᵢ)<br/>f₁ ← input.function.f(xᵢ₋₁, yᵢ₋₁)<br/>f₂ ← input.function.f(xᵢ₋₂, yᵢ₋₂)<br/>f₃ ← input.function.f(xᵢ₋₃, yᵢ₋₃)"]
+    fvalues --> predict["predicted ← yᵢ + h / 24 ·<br/>(55 · f₀ - 59 · f₁ + 37 · f₂ - 9 · f₃)"]
+    predict --> corrinit["corrected ← predicted<br/>iteration ← 0"]
+
+    corrinit --> corrloop{"iteration < 50?"}
+    corrloop -- "Нет" --> accept["yᵢ₊₁ ← corrected"]
+    corrloop -- "Да" --> correct["previous ← corrected<br/>fNext ← input.function.f(xᵢ₊₁, previous)<br/>corrected ← yᵢ + h / 24 ·<br/>(9 · fNext + 19 · f₀ - 5 · f₁ + f₂)"]
+    correct --> corrfinite{"corrected конечно?"}
+    corrfinite -- "Нет" --> error
+    corrfinite -- "Да" --> stop{"|corrected - previous| ≤ input.epsilon?"}
+    stop -- "Да" --> accept
+    stop -- "Нет" --> iternext["iteration ← iteration + 1"]
+    iternext --> corrloop
+
+    accept --> next["i ← i + 1"]
+    next --> loop

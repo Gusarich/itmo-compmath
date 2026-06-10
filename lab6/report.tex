@@ -1,0 +1,289 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[russian]{babel}
+\usepackage{amsmath, amssymb}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\setmainfont{Times New Roman}
+\setsansfont{Arial}
+\setmonofont{Menlo}
+
+\geometry{margin=2cm}
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0.35em}
+
+\lstset{
+    basicstyle=\ttfamily\small,
+    breaklines=true,
+    frame=single,
+    columns=fullflexible,
+    keepspaces=true
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \begin{center}
+        Федеральное государственное автономное образовательное учреждение\\
+        высшего образования\\
+        <<Национальный исследовательский университет ИТМО>>
+
+        \vspace*{0.28\textheight}
+
+        {\Large \textbf{Отчёт}}\\
+        {\large \textbf{По лабораторной работе №6}}\\
+        {\large по дисциплине <<Вычислительная математика>>}\\
+        {\large \textbf{Вариант: 10}}
+    \end{center}
+
+    \vfill
+
+    \begin{flushright}
+        Студент:\\
+        Седов Даниил Борисович\\
+        Группа Р3216\\
+        Преподаватель:\\
+        Наумова Надежда Александровна
+    \end{flushright}
+
+    \vfill
+
+    \begin{center}
+        г. Санкт-Петербург 2026
+    \end{center}
+\end{titlepage}
+
+\section*{Цель работы}
+Решить задачу Коши для обыкновенного дифференциального уравнения первого порядка численными методами и сравнить приближенные решения с точным решением.
+
+\section*{Описание алгоритма решения задачи}
+Рассматривается задача Коши
+\[
+    y'=f(x,y), \qquad y(x_0)=y_0,\qquad x\in[x_0,x_n].
+\]
+Отрезок интегрирования разбивается равномерной сеткой
+\[
+    x_i=x_0+ih,\qquad i=0,\ldots,n.
+\]
+Программа строит таблицу значений точного решения и приближенных решений выбранными методами. Для одношаговых методов точность оценивается по правилу Рунге, для многошаговых методов прогноза-коррекции используется оценка
+\[
+    \varepsilon_{\max}=\max_{0\le i\le n}|y_i^{\text{точн}}-y_i|.
+\]
+
+\section*{Рабочие формулы}
+\subsection*{Метод Эйлера}
+Метод Эйлера имеет первый порядок точности и задается рекуррентной формулой
+\[
+    y_{i+1}=y_i+h f(x_i,y_i).
+\]
+
+\subsection*{Усовершенствованный метод Эйлера}
+Сначала строится прогноз по методу Эйлера:
+\[
+    \widetilde y_{i+1}=y_i+h f(x_i,y_i).
+\]
+Затем выполняется пересчет:
+\[
+    y_{i+1}=y_i+\frac{h}{2}\left(f(x_i,y_i)+f(x_{i+1},\widetilde y_{i+1})\right).
+\]
+
+\subsection*{Метод Рунге-Кутта 4-го порядка}
+\[
+\begin{aligned}
+    k_1&=h f(x_i,y_i),\\
+    k_2&=h f\left(x_i+\frac{h}{2},y_i+\frac{k_1}{2}\right),\\
+    k_3&=h f\left(x_i+\frac{h}{2},y_i+\frac{k_2}{2}\right),\\
+    k_4&=h f(x_i+h,y_i+k_3),\\
+    y_{i+1}&=y_i+\frac{k_1+2k_2+2k_3+k_4}{6}.
+\end{aligned}
+\]
+
+\subsection*{Метод Адамса}
+В программе реализован метод Адамса четвертого порядка в форме предиктор-корректор. Первые три значения после $y_0$ вычисляются методом Рунге-Кутта 4-го порядка.
+\[
+    y_{i+1}^{\text{прогн}}=
+    y_i+\frac{h}{24}\left(55f_i-59f_{i-1}+37f_{i-2}-9f_{i-3}\right),
+\]
+\[
+    y_{i+1}^{\text{корр}}=
+    y_i+\frac{h}{24}\left(9f_{i+1}+19f_i-5f_{i-1}+f_{i-2}\right).
+\]
+
+\subsection*{Метод Милна}
+Метод Милна также является методом прогноза и коррекции. Начальные $y_1,y_2,y_3$ вычисляются методом Рунге-Кутта 4-го порядка.
+\[
+    y_i^{\text{прогн}}=
+    y_{i-4}+\frac{4h}{3}\left(2f_{i-3}-f_{i-2}+2f_{i-1}\right),
+\]
+\[
+    y_i^{\text{корр}}=
+    y_{i-2}+\frac{h}{3}\left(f_{i-2}+4f_{i-1}+f_i^{\text{прогн}}\right).
+\]
+Коррекция повторяется до выполнения условия
+\[
+    |y_i^{(k+1)}-y_i^{(k)}|\le \varepsilon.
+\]
+
+\subsection*{Правило Рунге}
+Для одношаговых методов оценка погрешности вычисляется сравнением решений на сетках с шагами $h$ и $h/2$:
+\[
+    R_i=\frac{|y_i^h-y_{2i}^{h/2}|}{2^p-1},
+\]
+где $p$ -- порядок точности метода.
+
+\section*{Графики точного и приближенного решения}
+На графиках показано точное решение задачи Коши и приближенные решения, полученные реализованными методами.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/variant10_required_methods.png}
+    \caption{Методы варианта 10: Эйлер, Рунге-Кутта 4, Милн}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/variant10_all_methods.png}
+    \caption{Все реализованные методы для основного набора данных}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/linear_sum.png}
+    \caption{Проверка на уравнении $y'=x+y$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/parabola_forced.png}
+    \caption{Проверка на уравнении $y'=y-x^2+1$}
+\end{figure}
+
+\section*{Блок-схемы реализованного алгоритма}
+Блок-схемы построены по фактическим методам программы. Для каждого метода указаны основные проверки, циклы и расчетные формулы.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{report_assets/solve_overview.png}
+    \caption{Блок-схема общего алгоритма решения задачи}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{report_assets/euler.png}
+    \caption{Блок-схема метода Эйлера}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{report_assets/improved_euler.png}
+    \caption{Блок-схема усовершенствованного метода Эйлера}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{report_assets/runge_kutta4.png}
+    \caption{Блок-схема метода Рунге-Кутта 4-го порядка}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{report_assets/runge_rule.png}
+    \caption{Блок-схема оценки точности по правилу Рунге}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{report_assets/adams.png}
+    \caption{Блок-схема метода Адамса}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.88\textheight,keepaspectratio]{report_assets/milne.png}
+    \caption{Блок-схема метода Милна}
+\end{figure}
+
+\section*{Листинг программы}
+Ключевой фрагмент реализации находится в классе \texttt{OdeSolver}.
+Метод \texttt{analyze} строит сетку, вычисляет точное решение и запускает все реализованные способы решения задачи Коши:
+
+\begin{lstlisting}[language=Java]
+public static AnalysisResult analyze(OdeInput input) {
+    double[] x = input.grid();
+    double[] exact = exactValues(input, x);
+    List<MethodResult> results = new ArrayList<>();
+
+    results.add(euler(input, x, exact));
+    results.add(improvedEuler(input, x, exact));
+    results.add(rungeKutta4(input, x, exact));
+    results.add(adams(input, x, exact));
+    results.add(milne(input, x, exact));
+
+    return new AnalysisResult(input, x, exact, results);
+}
+\end{lstlisting}
+
+В проекте код распределен по следующим файлам:
+\begin{itemize}
+    \item \texttt{model/OdeInput.java} -- хранение параметров задачи Коши и проверка сетки;
+    \item \texttt{model/OdeFunction.java} -- набор доступных ОДУ и точных решений;
+    \item \texttt{solver/OdeSolver.java} -- численные методы и правило Рунге;
+    \item \texttt{app/Lab6App.java} -- графический интерфейс и ручной ввод параметров;
+    \item \texttt{view/GraphPanel.java} -- построение графиков точного и приближенных решений.
+\end{itemize}
+
+\section*{Результаты выполнения программы}
+Программа поддерживает ручной ввод параметров задачи Коши. Пользователь выбирает одно из предложенных уравнений, вводит $x_0$, $y_0$, $x_n$, $h$ и $\varepsilon$.
+
+\subsection*{Набор 1: данные варианта 10}
+Для данных варианта 10 программа строит таблицу значений и графики для уравнения $y'=y+(1+x)y^2$. Методы варианта 10 рассчитаны корректно; метод Милна запускается после вычисления первых трех точек методом Рунге-Кутта 4-го порядка.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/screenshot_variant10.png}
+    \caption{Скриншот результата для данных варианта 10}
+\end{figure}
+
+\subsection*{Набор 2: дополнительные корректные данные}
+Дополнительные корректные наборы данных проверяют работу программы на других уравнениях с известными точными решениями. Для них строятся таблицы, графики и оценки погрешности.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/screenshot_parabola_forced.png}
+    \caption{Скриншот результата для уравнения $y'=y-x^2+1$}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{report_assets/screenshot_linear_decay_table.png}
+    \caption{Скриншот результата для уравнения $y'=x-y$}
+\end{figure}
+
+\subsection*{Набор 3: некорректные данные}
+Если интервал не делится на шаг $h$ без остатка, программа прекращает расчет:
+\begin{quote}
+    <<Интервал [x0, xn] должен делиться на шаг h без остатка.>>
+\end{quote}
+Если точность неположительна, проверка завершается сообщением:
+\begin{quote}
+    <<Точность epsilon должна быть положительной.>>
+\end{quote}
+
+\section*{Ссылка на GitHub}
+\href{https://github.com/Gusarich/itmo-compmath}{https://github.com/Gusarich/itmo-compmath}
+
+Каталог: \texttt{lab6}.
+
+\section*{Выводы}
+В ходе работы была реализована программа для численного решения задачи Коши для ОДУ первого порядка. Для варианта 10 реализованы метод Эйлера, метод Рунге-Кутта 4-го порядка и метод Милна; также добавлены усовершенствованный метод Эйлера и метод Адамса для расширенного сравнения. Для одношаговых методов используется правило Рунге, для многошаговых методов -- сравнение с точным решением. На тестовых данных метод Эйлера дает наибольшую погрешность, а методы четвертого порядка дают существенно более точный результат при том же шаге.
+
+\end{document}

@@ -1,0 +1,27 @@
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 24}, "themeVariables": {"fontSize": "17px"}}}%%
+flowchart TD
+    start(["Начало"])
+    start --> title["maxRungeError"]
+    title --> input[/"Ввод: input, method, coarseY"/]
+    input --> gridinit["refinedSteps ← input.steps · 2<br/>refinedStep ← input.h / 2<br/>i ← 0"]
+    gridinit --> halfgridloop{"i ≤ refinedSteps?"}
+    halfgridloop -- "Да" --> halfgridvalue["halfGridᵢ ← input.x₀ + i · refinedStep"]
+    halfgridvalue --> halfgridnext["i ← i + 1"]
+    halfgridnext --> halfgridloop
+
+    halfgridloop -- "Нет" --> lastpoint["halfGrid<sub>refinedSteps</sub> ← input.xₙ"]
+    lastpoint --> methodok{"method = EULER<br/>или IMPROVED EULER<br/>или RUNGE KUTTA 4?"}
+    methodok -- "Нет" --> nan[/"Вывод: NaN"/]
+    nan --> endfail(["Конец"])
+
+    methodok -- "Да" --> select["method = EULER:<br/>halfY ← integrateEuler(input, halfGrid)<br/>method = IMPROVED EULER:<br/>halfY ← integrateImprovedEuler(input, halfGrid)<br/>method = RUNGE KUTTA 4:<br/>halfY ← integrateRungeKutta4(input, halfGrid)"]
+    select --> denom
+    denom["denominator ← 2<sup>method.order</sup> - 1<br/>max ← 0<br/>i ← 0"]
+    denom --> loop{"i ≤ input.steps?"}
+    loop -- "Нет" --> output[/"Вывод: max"/]
+    output --> endok(["Конец"])
+
+    loop -- "Да" --> estimate["rungeᵢ ← |coarseYᵢ - halfY<sub>2 · i</sub>| / denominator"]
+    estimate --> update["max ← max(max, rungeᵢ)"]
+    update --> next["i ← i + 1"]
+    next --> loop
